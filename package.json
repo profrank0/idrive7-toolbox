@@ -1,12 +1,12 @@
 {
   "name": "idrive7-toolbox",
   "version": "1.0.0",
-  "description": "idrive7-toolbox: Vremea (weather), Știri (news), Coding (read only) and more for BMW iDrive 7 (MGU)",
+  "description": "idrive7-toolbox: Vremea (weather), Știri (news), Coding (read only), Confort (seats) and more for BMW iDrive 7 (MGU)",
   "private": true,
   "type": "commonjs",
   "scripts": {
     "build": "python3 kit/tools/build.py",
-    "test": "node kit/tools/test_weather.js && node kit/tools/test_news.js && node kit/tools/test_coding.js",
+    "test": "node kit/tools/test_weather.js && node kit/tools/test_news.js && node kit/tools/test_coding.js && node kit/tools/test_comfort.js",
     "emu": "node kit/tools/emu.js"
   }
 }

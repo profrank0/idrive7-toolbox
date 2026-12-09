@@ -1,0 +1,220 @@
+{
+  "id": "fa_comfort",
+  "title": "Confort",
+  "description": "The front seats from iDrive: large hold-to-move buttons for every seat motor, three memories per seat, seat heating 0-3, and automatic seat heating when it is cold outside. Driver and passenger on their own tabs. The driver's seat moves only standing. Romanian or English.",
+  "version": "1.0.0",
+  "vendor": "custom",
+  "loggingId": "OAFS",
+  "iconGlyph": "SEA",
+  "autostart": true,
+  "mguHmi": [
+    "ID7"
+  ],
+  "signals": {
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "_optional": "the standing check (without it the seats do not move)",
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "_optional": "outside temperature for automatic heating",
+      "ExteriorTemperature": "s"
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "_optional": "drive-ready for automatic heating (without it: no automatic heating)",
+      "VehicleCondition": "s"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Confort",
+      "buttons": [
+        [
+          "BTN_PAGE",
+          "Tabul următor"
+        ],
+        [
+          "BTN_M1",
+          "M1"
+        ],
+        [
+          "BTN_M2",
+          "M2"
+        ],
+        [
+          "BTN_M3",
+          "M3"
+        ],
+        [
+          "BTN_HEAT",
+          "Încălzire"
+        ],
+        [
+          "BTN_STOP",
+          "Oprește scaunul"
+        ],
+        [
+          "BTN_SETTINGS",
+          "Setări"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "language",
+      "label": "Limbă / Language",
+      "type": "choice",
+      "default": "ro",
+      "options": [
+        [
+          "ro",
+          "Română"
+        ],
+        [
+          "en",
+          "English"
+        ]
+      ]
+    },
+    {
+      "key": "heat_auto_driver",
+      "label": "Încălzire automată șofer / Auto heating driver",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "heat_auto_passenger",
+      "label": "Încălzire automată pasager / Auto heating passenger",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "heat_temp",
+      "label": "Automat sub / Auto below",
+      "type": "number",
+      "default": 5,
+      "unit": "°C",
+      "steps": [
+        -10,
+        -5,
+        0,
+        3,
+        5,
+        8,
+        10,
+        12,
+        15
+      ]
+    },
+    {
+      "key": "heat_level",
+      "label": "Treaptă automat / Auto level",
+      "type": "number",
+      "default": 2,
+      "steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "key": "heat_minutes",
+      "label": "Durată automat / Auto duration",
+      "type": "number",
+      "default": 15,
+      "unit": "min",
+      "steps": [
+        5,
+        10,
+        15,
+        20,
+        30,
+        45,
+        60
+      ]
+    },
+    {
+      "key": "passenger_driving",
+      "label": "Scaun pasager în mers / Passenger seat while driving",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "motor_speed",
+      "label": "Viteză motoare / Motor speed",
+      "type": "number",
+      "default": 100,
+      "unit": "%",
+      "steps": [
+        50,
+        75,
+        100
+      ]
+    },
+    {
+      "key": "inv_SLV",
+      "label": "Inversează față-spate / Reverse fore-aft",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "inv_SHV",
+      "label": "Inversează înălțime / Reverse height",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "inv_LNV",
+      "label": "Inversează spătar / Reverse backrest",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "inv_SNV",
+      "label": "Inversează înclinare / Reverse tilt",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "inv_KHV",
+      "label": "Inversează tetieră / Reverse headrest",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "theme",
+      "label": "Temă / Colour theme",
+      "type": "choice",
+      "default": "m_tricolour",
+      "options": [
+        [
+          "m_tricolour",
+          "M Tricolour"
+        ],
+        [
+          "m_red",
+          "M Red"
+        ],
+        [
+          "ice",
+          "Ice White"
+        ],
+        [
+          "amber",
+          "Night Amber"
+        ]
+      ]
+    }
+  ]
+}

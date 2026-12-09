@@ -7,6 +7,7 @@ Aplicații pentru head unit-ul BMW iDrive 7 (MGU), instalate din [MGU Store](htt
 - **Vremea**: prognoza meteo pentru locul unde se află mașina (GPS).
 - **Știri**: ultimele știri din presa românească și internațională (RSS).
 - **Coding**: ce versiuni și ce coding are fiecare modul al mașinii, ca backup cu dată. **Doar citire.**
+- **Confort**: scaunele din față din ecranul iDrive, cu butoane mari: reglaj, 3 memorii pe scaun, încălzire și încălzire automată când e frig.
 
 | | |
 |---|---|
@@ -18,6 +19,7 @@ Aplicații pentru head unit-ul BMW iDrive 7 (MGU), instalate din [MGU Store](htt
 | ![Știri: lista](docs/screenshots/stiri-lista.png) | ![Știri: articol](docs/screenshots/stiri-articol.png) |
 | ![Știri: widget](docs/screenshots/stiri-widget.png) | |
 | ![Coding: module](docs/screenshots/coding-module.png) | ![Coding: backup-uri](docs/screenshots/coding-backup.png) |
+| ![Confort: șofer](docs/screenshots/confort-sofer.png) | ![Confort: pasager](docs/screenshots/confort-pasager.png) |
 
 Capturile sunt făcute pe PC, cu date demo.
 
@@ -93,10 +95,32 @@ Citește prin head unit, fără adaptor OBD, toate modulele care răspund la dia
 
 **De confirmat pe mașină:** nu știm încă dacă modulele G30 răspund la citirea blocurilor de coding în sesiunea implicită de diagnoză. Aplicația nu deschide altă sesiune, pentru că rămâne strict la citire. Un modul care cere altă sesiune apare cu „cere sesiune”. Versiunile (CAFD) se citesc oricum.
 
+## Confort (scaune și încălzire)
+
+Scaunele din față, comandate din ecranul iDrive prin head unit (diagnoza modulelor de scaun, fără adaptor). Fiecare scaun are tabul lui, **Șofer** și **Pasager**, ca butoanele să fie mari și ușor de nimerit cu degetul. Al treilea tab e **Setări**.
+
+- **Reglaj:** față/spate, înălțime, spătar, înclinarea șezutului și tetiera, fiecare cu două butoane mari. **Ține apăsat** și scaunul se mișcă; ridici degetul și se oprește. Apare doar ce motoare are scaunul (aplicația le citește din modul). Cu butonul rotativ iDrive, o apăsare înseamnă un pas scurt.
+- **STOP** oprește orice mișcare, și pe cea spre o memorie.
+- **Memorii M1, M2, M3** pentru fiecare scaun: apeși **Salvează**, apoi M1/M2/M3. O apăsare pe M duce scaunul în poziția salvată, întâi spătarul, apoi restul. Memoriile se păstrează pe head unit.
+- **Încălzire:** Oprit, 1, 2, 3, cu temperatura șezutului și a spătarului. Modulul uită nivelul pus prin diagnoză după vreo două minute, așa că aplicația îl rescrie o dată pe minut cât timp e pornit. Dacă apeși butonul de încălzire din mașină, aplicația lasă nivelul ales acolo.
+- **Încălzire automată** (din Setări, separat pentru șofer și pasager): o dată pe drum, în primele minute după ce mașina e gata de plecare, dacă afară e mai frig decât pragul ales: nivelul ales, pentru câte minute alegi. Pornește singură cu mașina, fără să deschizi aplicația. Nu pornește cu motorul oprit.
+
+**Siguranță:**
+- Scaunul **șoferului se mișcă doar cu mașina oprită** (sub 3 km/h). Dacă mașina pornește, mișcarea se oprește. Fără semnalul de viteză, scaunul nu se mișcă deloc.
+- Scaunul **pasagerului** se poate regla în mers doar dacă activezi asta în Setări (implicit nu).
+- Orice mișcare se termină cu o comandă de oprire: când ridici degetul, când nu mai vine reînnoirea (de exemplu, ecranul s-a închis), la capătul cursei, după 25 de secunde, la STOP. Butoanele scaunului din mașină funcționează în continuare și au prioritate.
+- Încălzirea folosește doar nivelurile 0–3. Testul de ieșire de atelier (254) nu e trimis niciodată.
+
+**Setări:** limbă, încălzire automată șofer/pasager, pragul de temperatură, nivelul și durata, scaunul pasagerului în mers, viteza motoarelor și **Inversează** pentru fiecare axă (dacă un buton mișcă scaunul invers decât scrie pe el).
+
+**De confirmat pe mașină:** modulele de scaun ale mașinii (SM2, adresele `0x6D` și `0x6E`, CAFD `00002259`/`0000225A`) sunt din aceeași familie ca cele pentru care sunt cunoscute comenzile (FAS_G11/BFS_G11), dar n-am încercat încă pe G30. Dacă un buton mișcă invers, folosește **Inversează** pentru axa respectivă.
+
+Cereri trimise: `22 F150`, `22 D700` (ce motoare și ce încălzire are scaunul), `22 D702` (pozițiile), `10 03`/`10 01` (sesiunea pentru motoare), `2E D708` (motor pornit/oprit), `22 D714` și `2E D714` (încălzirea). Comenzile sunt cele găsite de IterioDev (Seats) și NamelsMissing (Heating Comfort); codul e scris de la zero.
+
 ## Cerințe
 
 - BMW cu iDrive 7 (MGU, `ID7`) și MGU Store instalat.
-- **`mgu-uplink`** din Store (pentru Vremea și Știri; Coding nu are nevoie de internet), cu mașina conectată la internet (Wi-Fi, telefon pe USB, stick LTE). Aplicațiile declară `"mguInternet": true`, deci Store-ul îi dă acces prin uplink.
+- **`mgu-uplink`** din Store (pentru Vremea și Știri; Coding și Confort nu au nevoie de internet), cu mașina conectată la internet (Wi-Fi, telefon pe USB, stick LTE). Aplicațiile declară `"mguInternet": true`, deci Store-ul îi dă acces prin uplink.
 - Din sursa `cauliflowermossgrape/idrive7-apps`: rendererul `idrive7-renderd` și `mgu-inputgate`. Store-ul le instalează singur ca dependențe, dacă sursa e adăugată.
 
 ## Instalare
@@ -148,6 +172,7 @@ Pe PC aplicațiile afișează date demo. Cu `WEATHER_LIVE=1` / `NEWS_LIVE=1` în
 
 - Codul aplicației: GPL-3.0-or-later (`LICENSE`).
 - `kit/`: MIT, © cauliflowermossgrape și contribuitorii ([idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps)), cu `uplink.js`, `tls_dates.js`, `certs.js` din [idrive7-system-monitor](https://github.com/hexlay/idrive7-system-monitor) (`LICENSE.MIT`).
+- Confort: comenzile pentru scaune după [Seats](https://github.com/IterioDev/car-apps) de IterioDev (doar ca sursă de informații, fără cod preluat) și pentru încălzire după [Heating Comfort](https://github.com/NamelsMissing/mgu-apps) de NamelsMissing (GPL-3.0, `docs/sgbd-seat-heating.md`).
 - Decodarea GPS urmează `car_gps_stub.js` din [bmw-hud-nav](https://github.com/bigfu-99/bmw-hud-nav) (MIT).
 - Fonturile Ubuntu: Ubuntu Font Licence (`kit/runtime/fonts/UFL-Ubuntu.txt`).
 - Date meteo: [Open-Meteo.com](https://open-meteo.com), CC BY 4.0, gratuit pentru uz necomercial. Nume de locuri: © contribuitorii OpenStreetMap, ODbL.
@@ -164,6 +189,7 @@ Apps for the BMW iDrive 7 head unit (MGU), installed from the [MGU Store](https:
 - **Vremea** (Weather): the forecast for wherever the car is (GPS).
 - **Știri** (News): the latest headlines from the Romanian and international press (RSS).
 - **Coding**: what software and coding every control unit of the car has, as dated backups. **Read only.**
+- **Confort** (Comfort): the front seats from the iDrive screen with large buttons: adjustment, 3 memories per seat, seat heating, and automatic heating when it is cold.
 
 The screenshots above were taken on a PC, with demo data.
 
@@ -239,10 +265,34 @@ Reads, through the head unit and with no OBD adapter, every control unit that an
 
 **To be confirmed in the car:** we don't know yet whether the G30's units answer coding-block reads in the default diagnostic session. The app opens no other session, because it stays strictly read-only. A unit that asks for another session shows "needs a session". The versions (CAFD) are read either way.
 
+### Confort (seats and heating)
+
+The front seats, controlled from the iDrive screen through the head unit (diagnostics of the seat modules, no adapter). Each seat has its own tab, **Șofer** (Driver) and **Pasager** (Passenger), so the buttons can be large and easy to hit with a finger. The third tab is **Settings**.
+
+![Confort in English](docs/screenshots/confort-en.png)
+
+- **Adjustment:** fore/aft, height, backrest, cushion tilt and headrest, each with two large buttons. **Hold** and the seat moves; lift your finger and it stops. Only the motors the seat has are shown (the app reads them from the module). With the iDrive controller, a press is a short step.
+- **STOP** stops any move, the one to a memory too.
+- **Memories M1, M2, M3** for each seat: press **Save**, then M1/M2/M3. A press on M takes the seat to the saved position, the backrest first, then the rest. The memories are kept on the head unit.
+- **Heating:** Off, 1, 2, 3, with the cushion and backrest temperatures. The module forgets a level set by diagnostics after about two minutes, so the app writes it again once a minute while it is on. If you press the seat-heating button in the car, the app leaves the level chosen there.
+- **Automatic heating** (in Settings, separately for driver and passenger): once per drive, in the first minutes after the car is ready to drive, if it is colder outside than the chosen threshold: the chosen level, for the chosen minutes. It starts by itself with the car, without opening the app. It does not start with the engine off.
+
+**Safety:**
+- The **driver's seat moves only standing** (under 3 km/h). If the car starts moving, the move stops. Without the speed signal, the seat does not move at all.
+- The **passenger's** seat can be adjusted while driving only if you turn that on in Settings (off by default).
+- Every move ends with a stop command: when you lift your finger, when the renewal stops coming (for example, the screen closed), at the end of travel, after 25 seconds, on STOP. The car's own seat switches keep working and take priority.
+- Heating uses only levels 0–3. The workshop output test (254) is never sent.
+
+**Settings:** language, automatic heating driver/passenger, the temperature threshold, level and duration, the passenger's seat while driving, motor speed and **Reverse** for each axis (if a button moves the seat the opposite way to its label).
+
+**To be confirmed in the car:** the car's seat modules (SM2, addresses `0x6D` and `0x6E`, CAFD `00002259`/`0000225A`) belong to the same family as the ones the commands are known for (FAS_G11/BFS_G11), but this hasn't been tried on a G30 yet. If a button moves the wrong way, use **Reverse** for that axis.
+
+Requests sent: `22 F150`, `22 D700` (which motors and heating the seat has), `22 D702` (positions), `10 03`/`10 01` (the session for the motors), `2E D708` (motor on/off), `22 D714` and `2E D714` (heating). The commands are the ones found by IterioDev (Seats) and NamelsMissing (Heating Comfort); the code is written from scratch.
+
 ### Requirements
 
 - A BMW with iDrive 7 (MGU, `ID7`) and the MGU Store installed.
-- **`mgu-uplink`** from the Store (for Vremea and Știri; Coding needs no internet), with the car connected to the internet (Wi-Fi, a phone over USB, an LTE stick). The apps declare `"mguInternet": true`, so the Store gives it access through the uplink.
+- **`mgu-uplink`** from the Store (for Vremea and Știri; Coding and Confort need no internet), with the car connected to the internet (Wi-Fi, a phone over USB, an LTE stick). The apps declare `"mguInternet": true`, so the Store gives it access through the uplink.
 - From the `cauliflowermossgrape/idrive7-apps` source: the renderer `idrive7-renderd` and `mgu-inputgate`. The Store installs them by itself as requirements, as long as that source is added.
 
 ### Install
@@ -294,6 +344,7 @@ On a PC the apps show demo data. With `WEATHER_LIVE=1` / `NEWS_LIVE=1` they try 
 
 - The app's code: GPL-3.0-or-later (`LICENSE`).
 - `kit/`: MIT, © cauliflowermossgrape and contributors ([idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps)), with `uplink.js`, `tls_dates.js`, `certs.js` from [idrive7-system-monitor](https://github.com/hexlay/idrive7-system-monitor) (`LICENSE.MIT`).
+- Confort: the seat commands after IterioDev's [Seats](https://github.com/IterioDev/car-apps) (as a source of information only, no code taken) and the heating after NamelsMissing's [Heating Comfort](https://github.com/NamelsMissing/mgu-apps) (GPL-3.0, `docs/sgbd-seat-heating.md`).
 - The GPS decoding follows `car_gps_stub.js` from [bmw-hud-nav](https://github.com/bigfu-99/bmw-hud-nav) (MIT).
 - The Ubuntu fonts: Ubuntu Font Licence (`kit/runtime/fonts/UFL-Ubuntu.txt`).
 - Weather data: [Open-Meteo.com](https://open-meteo.com), CC BY 4.0, free for non-commercial use. Place names: © OpenStreetMap contributors, ODbL.

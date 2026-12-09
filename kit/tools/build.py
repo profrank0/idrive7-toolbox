@@ -473,6 +473,10 @@ def build(app_id, language='en'):
     }
     if spec.get('mguInternet') or spec.get('internet'):
         pkg['mguInternet'] = True
+    # app.json "autostart": the platform starts the app by itself at boot (impl.background runs then, without
+    # screens), as in idrive7-apps' build.py
+    if spec.get('autostart'):
+        pkg['mguAppStartType'] = 'autostart'
     if spec.get('mguLocalOnly'):
         pkg['mguLocalOnly'] = True
     json.dump(pkg, open(os.path.join(src, 'package.json'), 'w', encoding='utf-8', newline='\n'), indent=2)

@@ -465,6 +465,19 @@ class Display {
             const tgt = !bar && !tab && !this.sheet ? (this.pageTargets || [])[this._hit(this.pageTargets, x, y)] || null : null;
             const si = !bar && !tab && this.sheet ? this._hit(this.sheetTargets, x, y) : -1;
             const key = bar ? 'bar:' + bar.id : tab ? 'tab:' + tab.i : tgt ? 'tgt:' + tgt.key : this.sheet ? 'sheet:' + si : null;
+            // a hold target (run.hold, run.down(), run.up(): a seat moving while the finger stays on it): down when the
+            // finger lands on it, up when it lifts or leaves it; no tap then (the controller's press still calls run())
+            if (this.holding) {
+                const h = this.holding, m = 40;
+                const off = x < h.x - m || x >= h.x + h.w + m || y < h.y - m || y >= h.y + h.h + m;
+                if (phase === 3 || off) { this.holding = null; this.ownDown = null; try { h.run.up(); } catch (e) { this.log.error('hold up', e); } }
+                return;
+            }
+            if (phase === 1 && tgt && tgt.run && tgt.run.hold) {
+                this.holding = tgt; this.ownDown = null;
+                try { tgt.run.down(); } catch (e) { this.log.error('hold down', e); }
+                return;
+            }
             if (phase === 3 && this.dragging && !this.sheet) { this.dragging = false; this.ownDown = null; return; }
             if (phase === 3 && !this.dragging && key && key === this.ownDown && (tab || tgt)) {
                 this.ownDown = null;
@@ -533,6 +546,8 @@ class Display {
 
     /** GPU path gone (or off): the HMI's own image shows again - push a frame now. */
     _lost() {
+        // a finger holding a hold target when the screen goes away: let go of it (the seat stops)
+        if (this.holding) { const h = this.holding; this.holding = null; try { h.run.up(); } catch (e) { this.log.error('hold up', e); } }
         this.lastWords = null; this.bgShown = null;
         this.ui._invalidate && this.ui._invalidate();
         // the HMI's image still shows the plain background: draw the last frame there at once
