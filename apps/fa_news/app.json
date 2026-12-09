@@ -1,0 +1,254 @@
+{
+  "id": "fa_news",
+  "title": "Știri",
+  "description": "The latest headlines from Romanian and international news sites (RSS): Romania, Auto & Tech, World, Sport, each source on or off; the feed's summary and a QR code to read the story on your phone; a home-screen widget. Over the MGU Store's internet uplink. Romanian or English.",
+  "version": "1.0.0",
+  "vendor": "custom",
+  "loggingId": "OAFN",
+  "iconGlyph": "N",
+  "mguHmi": [
+    "ID7"
+  ],
+  "internet": true,
+  "startWidget": {
+    "comment": "Home-screen widget, the layout and cells of BMW's Drive Recorder widget (as Vremea and eDrive): the picture goes into BackgroundImage1.",
+    "name": "Știri",
+    "layout": "LT_Table_OnlineApps_DriveRecorderWidget",
+    "image": "BackgroundImage1",
+    "scale": 2,
+    "size": [
+      384,
+      256
+    ],
+    "safe": [
+      0.09,
+      0.17
+    ],
+    "cells": {
+      "ErrorInfo": [
+        false,
+        "Bool"
+      ],
+      "background": [
+        true,
+        "Bool"
+      ],
+      "ProgressbarVisible": [
+        false,
+        "Bool"
+      ],
+      "TextRecordings": [
+        "",
+        "Text"
+      ]
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Știri",
+      "buttons": [
+        [
+          "BTN_PAGE",
+          "Categoria următoare"
+        ],
+        [
+          "BTN_DOWN",
+          "Știrea următoare"
+        ],
+        [
+          "BTN_OPEN",
+          "Deschide"
+        ],
+        [
+          "BTN_SETTINGS",
+          "Setări"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "language",
+      "label": "Limbă / Language",
+      "type": "choice",
+      "default": "ro",
+      "options": [
+        [
+          "ro",
+          "Română"
+        ],
+        [
+          "en",
+          "English"
+        ]
+      ]
+    },
+    {
+      "key": "refresh",
+      "label": "Actualizare la / Update every",
+      "type": "number",
+      "unit": "min",
+      "default": 15,
+      "markDefault": true,
+      "steps": [
+        10,
+        15,
+        30,
+        60
+      ]
+    },
+    {
+      "key": "maxAge",
+      "label": "Știri din ultimele / News from the last",
+      "type": "number",
+      "unit": "h",
+      "default": 24,
+      "markDefault": true,
+      "steps": [
+        12,
+        24,
+        48
+      ]
+    },
+    {
+      "key": "src_digi24",
+      "label": "Sursă / Source: Digi24 (RO)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "src_hotnews",
+      "label": "Sursă / Source: HotNews (RO)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "src_newsro",
+      "label": "Sursă / Source: News.ro (RO)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "src_g4media",
+      "label": "Sursă / Source: G4Media (RO)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "src_libertatea",
+      "label": "Sursă / Source: Libertatea (RO)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "src_rfiro",
+      "label": "Sursă / Source: RFI România (RO)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "src_rador",
+      "label": "Sursă / Source: Rador (RO)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "src_gn_auto",
+      "label": "Sursă / Source: Auto (Google News) (Auto/Tech)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "src_gn_tech",
+      "label": "Sursă / Source: Tech (Google News) (Auto/Tech)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "src_idevice",
+      "label": "Sursă / Source: iDevice.ro (Auto/Tech)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "src_bbc",
+      "label": "Sursă / Source: BBC News (World)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "src_guardian",
+      "label": "Sursă / Source: The Guardian (World)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "src_reuters",
+      "label": "Sursă / Source: Reuters (World)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "src_aljazeera",
+      "label": "Sursă / Source: Al Jazeera (World)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "src_npr",
+      "label": "Sursă / Source: NPR (World)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "src_gsp",
+      "label": "Sursă / Source: GSP (Sport)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "src_sportro",
+      "label": "Sursă / Source: Sport.ro (Sport)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "src_antenasport",
+      "label": "Sursă / Source: Antena Sport (Sport)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "src_bbcsport",
+      "label": "Sursă / Source: BBC Sport (Sport)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "theme",
+      "label": "Temă / Colour theme",
+      "type": "choice",
+      "default": "m_tricolour",
+      "options": [
+        [
+          "m_tricolour",
+          "M Tricolour"
+        ],
+        [
+          "m_red",
+          "M Red"
+        ],
+        [
+          "ice",
+          "Ice White"
+        ],
+        [
+          "amber",
+          "Night Amber"
+        ]
+      ]
+    }
+  ]
+}

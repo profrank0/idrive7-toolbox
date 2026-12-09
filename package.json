@@ -1,12 +1,12 @@
 {
   "name": "idrive7-weather",
   "version": "1.0.0",
-  "description": "Vremea / Weather for BMW iDrive 7 (MGU): the forecast where the car is, with a home-screen widget",
+  "description": "Vremea & Știri / Weather & News for BMW iDrive 7 (MGU), with home-screen widgets",
   "private": true,
   "type": "commonjs",
   "scripts": {
     "build": "python3 kit/tools/build.py",
-    "test": "node kit/tools/test_weather.js",
+    "test": "node kit/tools/test_weather.js && node kit/tools/test_news.js",
     "emu": "node kit/tools/emu.js"
   }
 }
