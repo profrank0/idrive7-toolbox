@@ -1,8 +1,8 @@
-# Vremea & Știri · Weather & News for BMW iDrive 7
+# idrive7-toolbox · Vremea, Știri și altele pentru BMW iDrive 7
 
-[Română](#vremea--știri--weather--news-for-bmw-idrive-7) · [English](#english)
+[Română](#idrive7-toolbox--vremea-știri-și-altele-pentru-bmw-idrive-7) · [English](#english)
 
-Două aplicații pentru head unit-ul BMW iDrive 7 (MGU), instalate din [MGU Store](https://github.com/robertnisipeanu/mgu-store), fiecare cu widget pe ecranul principal:
+Aplicații pentru head unit-ul BMW iDrive 7 (MGU), instalate din [MGU Store](https://github.com/robertnisipeanu/mgu-store), fiecare cu widget pe ecranul principal:
 
 - **Vremea**: prognoza meteo pentru locul unde se află mașina (GPS).
 - **Știri**: ultimele știri din presa românească și internațională (RSS).
@@ -82,7 +82,7 @@ Capturile sunt făcute pe PC, cu date demo.
 
 ## Instalare
 
-1. În mașină: **MGU Store → Settings → Add source** și scrie `profrank0/idrive7-weather`.
+1. În mașină: **MGU Store → Settings → Add source** și scrie `profrank0/idrive7-toolbox`.
 2. Alege ramura **main** (sau **Tags**, după ce repo-ul are tag-uri `x.y.z`).
 3. Instalează **Vremea** și/sau **Știri**; apar amândouă din aceeași sursă. Store-ul construiește aplicațiile direct pe head unit (`mgu-repo.json`, `kit/tools/build.py`), cu SDK-ul BMW luat dintr-o aplicație de pe mașină. Repository-ul nu conține cod BMW.
 4. Pentru widget: pe ecranul principal al iDrive, adaugă widget-ul **Vremea** sau **Știri** din lista de widget-uri, la mărimea mare.
@@ -137,7 +137,7 @@ Proiect independent, fără legătură cu BMW. Folosire pe propriul risc.
 
 ## English
 
-Two apps for the BMW iDrive 7 head unit (MGU), installed from the [MGU Store](https://github.com/robertnisipeanu/mgu-store), each with a home-screen widget:
+Apps for the BMW iDrive 7 head unit (MGU), installed from the [MGU Store](https://github.com/robertnisipeanu/mgu-store), each with a home-screen widget:
 
 - **Vremea** (Weather): the forecast for wherever the car is (GPS).
 - **Știri** (News): the latest headlines from the Romanian and international press (RSS).
@@ -207,7 +207,7 @@ The screenshots above were taken on a PC, with demo data.
 
 ### Install
 
-1. In the car: **MGU Store → Settings → Add source** and type `profrank0/idrive7-weather`.
+1. In the car: **MGU Store → Settings → Add source** and type `profrank0/idrive7-toolbox`.
 2. Pick the **main** branch (or **Tags** once the repository has `x.y.z` tags).
 3. Install **Vremea** and/or **Știri**; both come from the same source. The Store builds the apps on the head unit itself (`mgu-repo.json`, `kit/tools/build.py`), with BMW's SDK taken from an app already on the car. This repository contains no BMW code.
 4. For the widget: on the iDrive home screen, add the **Vremea** or **Știri** widget from the widget list, in the large size.
