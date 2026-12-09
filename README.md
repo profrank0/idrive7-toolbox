@@ -6,6 +6,7 @@ Aplicații pentru head unit-ul BMW iDrive 7 (MGU), instalate din [MGU Store](htt
 
 - **Vremea**: prognoza meteo pentru locul unde se află mașina (GPS).
 - **Știri**: ultimele știri din presa românească și internațională (RSS).
+- **Coding**: ce versiuni și ce coding are fiecare modul al mașinii, ca backup cu dată. **Doar citire.**
 
 | | |
 |---|---|
@@ -16,6 +17,7 @@ Aplicații pentru head unit-ul BMW iDrive 7 (MGU), instalate din [MGU Store](htt
 |---|---|
 | ![Știri: lista](docs/screenshots/stiri-lista.png) | ![Știri: articol](docs/screenshots/stiri-articol.png) |
 | ![Știri: widget](docs/screenshots/stiri-widget.png) | |
+| ![Coding: module](docs/screenshots/coding-module.png) | ![Coding: backup-uri](docs/screenshots/coding-backup.png) |
 
 Capturile sunt făcute pe PC, cu date demo.
 
@@ -74,17 +76,34 @@ Capturile sunt făcute pe PC, cu date demo.
 | Sursă / Source: … | fiecare sursă, pornită sau oprită |
 | Temă / Colour theme | M Tricolour, M Red, Ice White, Night Amber |
 
-## Cerințe (ambele aplicații)
+## Coding (doar citire)
+
+Citește prin head unit, fără adaptor OBD, toate modulele care răspund la diagnoză. **Nu scrie nimic în mașină:** codul trimite doar cereri UDS `0x22` (citire), iar orice altă cerere e refuzată înainte să plece spre mașină. Testele verifică asta.
+
+| Pagină | Conținut |
+|---|---|
+| **Module** | fiecare modul care a răspuns: adresa, numele, indexul SGBD, versiunea CAFD (datele de coding) și câte blocuri de coding s-au citit |
+| **Modul** | piesele de software ale modulului (SVK: HWEL, BTLD, SWFL, CAFD…) și blocurile de coding, în hex |
+| **Backup-uri** | backup-urile salvate (ultimele 30) și ce s-a schimbat față de backup-ul anterior: o versiune, un octet dintr-un bloc |
+
+- **Citește versiunile** (cam un minut): găsește modulele (`22 F150`, întâi la toate deodată, apoi unul câte unul pentru cele care n-au răspuns) și le citește versiunile (`22 F101`).
+- **Citește coding-ul** (durează mai mult prima dată): caută blocurile de coding în intervalul `3000`–`3FFF` al fiecărui modul. Blocurile găsite sunt reținute, așa că următoarele backup-uri citesc doar blocurile acelea și sunt rapide.
+- **Doar cu mașina parcată** (sub 3 km/h). Dacă mașina pornește, citirea se oprește. Butonul apăsat din nou o oprește oricând.
+- **Unde se salvează:** backup-urile rămân pe head unit, în folderul de date al aplicației (`backups/backup-<timp>.json`).
+
+**De confirmat pe mașină:** nu știm încă dacă modulele G30 răspund la citirea blocurilor de coding în sesiunea implicită de diagnoză. Aplicația nu deschide altă sesiune, pentru că rămâne strict la citire. Un modul care cere altă sesiune apare cu „cere sesiune”. Versiunile (CAFD) se citesc oricum.
+
+## Cerințe
 
 - BMW cu iDrive 7 (MGU, `ID7`) și MGU Store instalat.
-- **`mgu-uplink`** din Store, cu mașina conectată la internet (Wi-Fi, telefon pe USB, stick LTE). Aplicațiile declară `"mguInternet": true`, deci Store-ul îi dă acces prin uplink.
+- **`mgu-uplink`** din Store (pentru Vremea și Știri; Coding nu are nevoie de internet), cu mașina conectată la internet (Wi-Fi, telefon pe USB, stick LTE). Aplicațiile declară `"mguInternet": true`, deci Store-ul îi dă acces prin uplink.
 - Din sursa `cauliflowermossgrape/idrive7-apps`: rendererul `idrive7-renderd` și `mgu-inputgate`. Store-ul le instalează singur ca dependențe, dacă sursa e adăugată.
 
 ## Instalare
 
 1. În mașină: **MGU Store → Settings → Add source** și scrie `profrank0/idrive7-toolbox`.
 2. Alege ramura **main** (sau **Tags**, după ce repo-ul are tag-uri `x.y.z`).
-3. Instalează **Vremea** și/sau **Știri**; apar amândouă din aceeași sursă. Store-ul construiește aplicațiile direct pe head unit (`mgu-repo.json`, `kit/tools/build.py`), cu SDK-ul BMW luat dintr-o aplicație de pe mașină. Repository-ul nu conține cod BMW.
+3. Instalează aplicațiile pe care le vrei (**Vremea**, **Știri**, **Coding**); apar toate din aceeași sursă. Store-ul construiește aplicațiile direct pe head unit (`mgu-repo.json`, `kit/tools/build.py`), cu SDK-ul BMW luat dintr-o aplicație de pe mașină. Repository-ul nu conține cod BMW.
 4. Pentru widget: pe ecranul principal al iDrive, adaugă widget-ul **Vremea** sau **Știri** din lista de widget-uri, la mărimea mare.
 
 Interfețele GPS și temperatura exterioară sunt marcate `_optional`. Pe un firmware care nu le are, aplicația se instalează oricum și folosește orașul din Setări.
@@ -95,8 +114,9 @@ Interfețele GPS și temperatura exterioară sunt marcate `_optional`. Pe un fir
 npm i acorn                                   # doar pentru verificarea de sintaxă Node 8 din teste
 node kit/tools/test_weather.js                # Vremea: GPS, parsare, cereri (stub), texte, fonturi, simboluri, Node 8
 node kit/tools/test_news.js                   # Știri: RSS/Atom/Google News, curățare text, redirect, gzip, stocare, Node 8
+node kit/tools/test_coding.js                 # Coding: doar 0x22, găsirea modulelor, SVK, blocuri, oprire, diferențe (mașină simulată)
 mkdir -p oap-sdk && echo 'module.exports={}' > oap-sdk/index.js && echo '{"name":"oap-sdk","version":"0.0.0"}' > oap-sdk/package.json
-python3 kit/tools/build.py fa_weather fa_news # dist/<id>@<ver>.tgz (cu SDK-ul stub: doar pentru preview)
+python3 kit/tools/build.py                    # toate aplicațiile -> dist/<id>@<ver>.tgz (cu SDK-ul stub: doar pentru preview)
 node kit/tools/preview.js dist/fa_weather preview wait=2 render BTN_PAGE render BTN_PAGE render
 node kit/tools/preview.js dist/fa_weather preview-en --set language=en wait=2 render
 ```
@@ -113,6 +133,8 @@ Pe PC aplicațiile afișează date demo. Cu `WEATHER_LIVE=1` / `NEWS_LIVE=1` în
 | `apps/fa_news/main.js` | Știri: lista, articolul cu QR, widget-ul, actualizarea |
 | `apps/fa_news/feeds.js` | descărcare (redirect, gzip), citire RSS/Atom, curățarea textului, stocare |
 | `apps/fa_news/sources.js` | lista surselor |
+| `apps/fa_coding/uds.js` | Coding: paza „doar citire”, scanarea, citirea SVK, căutarea blocurilor, diferențele |
+| `apps/fa_coding/main.js` | Coding: paginile și backup-urile |
 | `kit/` | kit-ul de aplicații din idrive7-apps, varianta cu internet din idrive7-system-monitor, plus literele românești și celelalte litere latine cu diacritice adăugate în fonturi (`kit/tools/add_glyphs.py`) |
 
 ## Limite cunoscute
@@ -141,6 +163,7 @@ Apps for the BMW iDrive 7 head unit (MGU), installed from the [MGU Store](https:
 
 - **Vremea** (Weather): the forecast for wherever the car is (GPS).
 - **Știri** (News): the latest headlines from the Romanian and international press (RSS).
+- **Coding**: what software and coding every control unit of the car has, as dated backups. **Read only.**
 
 The screenshots above were taken on a PC, with demo data.
 
@@ -199,17 +222,34 @@ The screenshots above were taken on a PC, with demo data.
 | Sursă / Source: … | each source, on or off |
 | Temă / Colour theme | M Tricolour, M Red, Ice White, Night Amber |
 
-### Requirements (both apps)
+### Coding (read only)
+
+Reads, through the head unit and with no OBD adapter, every control unit that answers diagnostics. **It writes nothing to the car:** the code sends only UDS `0x22` (read) requests, and any other request is refused before it leaves for the car. The tests check this.
+
+| Page | Contents |
+|---|---|
+| **Units** | every unit that answered: address, name, SGBD index, CAFD version (coding data) and how many coding blocks were read |
+| **Unit** | the unit's software parts (SVK: HWEL, BTLD, SWFL, CAFD…) and its coding blocks, in hex |
+| **Backups** | the saved backups (the last 30) and what changed since the backup before: a version, a byte of a block |
+
+- **Read versions** (about a minute): finds the units (`22 F150`, first to all at once, then one by one for those that didn't answer) and reads their versions (`22 F101`).
+- **Read coding** (longer the first time): looks for the coding blocks in each unit's `3000`–`3FFF` range. The blocks found are remembered, so later backups read only those blocks and are quick.
+- **Parked only** (under 3 km/h). If the car moves, reading stops. Pressing the button again stops it at any time.
+- **Where it saves:** the backups stay on the head unit, in the app's data folder (`backups/backup-<time>.json`).
+
+**To be confirmed in the car:** we don't know yet whether the G30's units answer coding-block reads in the default diagnostic session. The app opens no other session, because it stays strictly read-only. A unit that asks for another session shows "needs a session". The versions (CAFD) are read either way.
+
+### Requirements
 
 - A BMW with iDrive 7 (MGU, `ID7`) and the MGU Store installed.
-- **`mgu-uplink`** from the Store, with the car connected to the internet (Wi-Fi, a phone over USB, an LTE stick). The apps declare `"mguInternet": true`, so the Store gives it access through the uplink.
+- **`mgu-uplink`** from the Store (for Vremea and Știri; Coding needs no internet), with the car connected to the internet (Wi-Fi, a phone over USB, an LTE stick). The apps declare `"mguInternet": true`, so the Store gives it access through the uplink.
 - From the `cauliflowermossgrape/idrive7-apps` source: the renderer `idrive7-renderd` and `mgu-inputgate`. The Store installs them by itself as requirements, as long as that source is added.
 
 ### Install
 
 1. In the car: **MGU Store → Settings → Add source** and type `profrank0/idrive7-toolbox`.
 2. Pick the **main** branch (or **Tags** once the repository has `x.y.z` tags).
-3. Install **Vremea** and/or **Știri**; both come from the same source. The Store builds the apps on the head unit itself (`mgu-repo.json`, `kit/tools/build.py`), with BMW's SDK taken from an app already on the car. This repository contains no BMW code.
+3. Install the apps you want (**Vremea**, **Știri**, **Coding**); they all come from the same source. The Store builds the apps on the head unit itself (`mgu-repo.json`, `kit/tools/build.py`), with BMW's SDK taken from an app already on the car. This repository contains no BMW code.
 4. For the widget: on the iDrive home screen, add the **Vremea** or **Știri** widget from the widget list, in the large size.
 
 The GPS and outside-temperature interfaces are marked `_optional`. On firmware that lacks them, the app still installs and uses the city from Settings.
@@ -220,8 +260,9 @@ The GPS and outside-temperature interfaces are marked `_optional`. On firmware t
 npm i acorn                                   # only for the Node 8 syntax check in the tests
 node kit/tools/test_weather.js                # Vremea: GPS, parsing, requests (stubbed), texts, fonts, symbols, Node 8
 node kit/tools/test_news.js                   # Știri: RSS/Atom/Google News, text cleaning, redirects, gzip, store, Node 8
+node kit/tools/test_coding.js                 # Coding: 0x22 only, finding units, SVK, blocks, stopping, diffs (simulated car)
 mkdir -p oap-sdk && echo 'module.exports={}' > oap-sdk/index.js && echo '{"name":"oap-sdk","version":"0.0.0"}' > oap-sdk/package.json
-python3 kit/tools/build.py fa_weather fa_news # dist/<id>@<ver>.tgz (with the stub SDK: for the preview only)
+python3 kit/tools/build.py                    # every app -> dist/<id>@<ver>.tgz (with the stub SDK: for the preview only)
 node kit/tools/preview.js dist/fa_weather preview wait=2 render BTN_PAGE render BTN_PAGE render
 node kit/tools/preview.js dist/fa_weather preview-en --set language=en wait=2 render
 ```
@@ -238,6 +279,8 @@ On a PC the apps show demo data. With `WEATHER_LIVE=1` / `NEWS_LIVE=1` they try 
 | `apps/fa_news/main.js` | News: the list, the story with its QR code, the widget, the updates |
 | `apps/fa_news/feeds.js` | fetching (redirects, gzip), reading RSS/Atom, cleaning the text, the store |
 | `apps/fa_news/sources.js` | the list of sources |
+| `apps/fa_coding/uds.js` | Coding: the read-only guard, the scan, reading the SVK, looking for blocks, the diffs |
+| `apps/fa_coding/main.js` | Coding: the pages and the backups |
 | `kit/` | the app kit from idrive7-apps, in the internet-enabled version from idrive7-system-monitor, plus the Romanian and other accented Latin letters added to the fonts (`kit/tools/add_glyphs.py`) |
 
 ### Known limits

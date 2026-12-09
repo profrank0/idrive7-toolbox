@@ -1,0 +1,98 @@
+{
+  "id": "fa_coding",
+  "title": "Coding",
+  "description": "Read-only: every control unit the head unit reaches, its software versions (SVK, CAFD) and its coding blocks, saved as dated backups and compared between backups. Writes nothing to the car (UDS read 0x22 only), reads only while parked. Romanian or English.",
+  "version": "1.0.0",
+  "vendor": "custom",
+  "loggingId": "OAFC",
+  "iconGlyph": "COD",
+  "mguHmi": [
+    "ID7"
+  ],
+  "signals": {
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "_optional": "the parked check (without it, reading is allowed at any speed)",
+      "statusCarSpeed2": "rs"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Coding",
+      "buttons": [
+        [
+          "BTN_SCAN",
+          "Citește versiunile"
+        ],
+        [
+          "BTN_CODING",
+          "Citește coding-ul"
+        ],
+        [
+          "BTN_DOWN",
+          "Modulul următor"
+        ],
+        [
+          "BTN_PAGE",
+          "Pagina următoare"
+        ],
+        [
+          "BTN_SETTINGS",
+          "Setări"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "language",
+      "label": "Limbă / Language",
+      "type": "choice",
+      "default": "ro",
+      "options": [
+        [
+          "ro",
+          "Română"
+        ],
+        [
+          "en",
+          "English"
+        ]
+      ]
+    },
+    {
+      "key": "theme",
+      "label": "Temă / Colour theme",
+      "type": "choice",
+      "default": "m_tricolour",
+      "options": [
+        [
+          "m_tricolour",
+          "M Tricolour"
+        ],
+        [
+          "m_red",
+          "M Red"
+        ],
+        [
+          "ice",
+          "Ice White"
+        ],
+        [
+          "amber",
+          "Night Amber"
+        ]
+      ]
+    }
+  ]
+}
