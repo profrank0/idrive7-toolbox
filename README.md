@@ -1,6 +1,6 @@
 # Toolbox - News and Weather (more to come)
 
-[Română](#idrive7-toolbox--toolbox---news-and-weather-more-to-come) · [English](#english)
+[Română](#toolbox---news-and-weather-more-to-come) · [English](#english)
 
 Aplicații pentru head unit-ul BMW iDrive 7 (MGU), instalate din [MGU Store](https://github.com/robertnisipeanu/mgu-store), fiecare cu widget pe ecranul principal:
 
