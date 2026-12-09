@@ -1,4 +1,4 @@
-# idrive7-toolbox · Toolbox - News and Weather (more to come)
+# Toolbox - News and Weather (more to come)
 
 [Română](#idrive7-toolbox--toolbox---news-and-weather-more-to-come) · [English](#english)
 
