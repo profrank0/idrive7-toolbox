@@ -2,7 +2,7 @@
   "id": "fa_weather",
   "title": "Vremea",
   "description": "The weather where the car is: now, the next 24 hours and 7 days, and a home-screen widget. Position from the car's GPS (or a city of your choice), forecast from Open-Meteo over the MGU Store's internet uplink. Romanian or English.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "vendor": "custom",
   "loggingId": "OAFW",
   "iconGlyph": "sun",

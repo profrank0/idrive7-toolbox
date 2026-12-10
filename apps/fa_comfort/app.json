@@ -2,7 +2,7 @@
   "id": "fa_comfort",
   "title": "Confort",
   "description": "The front seats from iDrive: large hold-to-move buttons for every seat motor, three memories per seat, seat heating 0-3, and automatic seat heating when it is cold outside. Driver and passenger on their own tabs. The driver's seat moves only standing. Romanian or English.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "vendor": "custom",
   "loggingId": "OAFS",
   "iconGlyph": "SEA",

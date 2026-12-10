@@ -312,7 +312,7 @@ mgu.run({
             else if (page === 0) drawNow(cv, t);
             else if (page === 1) drawHourly(cv, t);
             else drawDays(cv, t);
-            const badges = [demo ? { text: 'DEMO', color: 'warn' } : st.busy ? { text: '···', color: 'dim' } : st.error ? { text: 'OFFLINE', color: 'warn' } : null,
+            const badges = [demo ? { text: 'DEMO', color: 'warn' } : st.busy ? { text: '···', color: 'dim' } : st.error ? { text: tr('NO INTERNET'), color: 'warn' } : null,
                 st.source === 'gps' ? { text: 'GPS', color: 'ok' } : null];
             G.frame(cv, t, PAGES.map(tr), page, badges);
             await ui.image('MAIN_GFX', cv);
@@ -373,7 +373,7 @@ mgu.run({
             }
             const c = st.fc.current, today = daysAhead()[0] || {};
             cv.text(fit(cv, st.place || sourceText(), iw - 70, 17, LB), x0, y0 + 14, 17, t.text, LB);
-            cv.text(st.error ? 'offline' : ageText(), x1, y0 + 14, 12, st.error ? t.warn : t.dim, Object.assign({ align: 'right' }, L));
+            cv.text(st.error ? tr('no internet') : ageText(), x1, y0 + 14, 12, st.error ? t.warn : t.dim, Object.assign({ align: 'right' }, L));
             const my = y0 + 66;
             icons.draw(cv, c.weather_code, c.is_day, x0 + 38, my - 8, 72);
             const tw = cv.text(isNum(c.temperature_2m) ? String(Math.round(c.temperature_2m)) : '--', x0 + 80, my + 14, 60, t.text, { font: 'num', literal: true });

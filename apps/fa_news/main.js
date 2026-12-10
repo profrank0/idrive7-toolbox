@@ -179,18 +179,23 @@ mgu.run({
             } else cv.text(tr('No summary in the feed'), 48, y + 10, 22, t.dim, L);
             // the link as a QR code, to read it all on the phone
             if (it.link) {
-                const x = 1232, qy = 96, box = 300;
+                const x = 1252, qy = 88, box = 270;
                 cv.roundRect(x, qy, box, box, 12, '#ffffff');
                 try {
                     const qr = qrcodegen.QrCode.encodeText(it.link, qrcodegen.QrCode.Ecc.LOW);
-                    const px = Math.max(1, Math.floor((box - 28) / qr.size)), off = Math.round((box - qr.size * px) / 2);
+                    const px = Math.max(1, Math.floor((box - 24) / qr.size)), off = Math.round((box - qr.size * px) / 2);
                     G.qrCode(cv, qr, it.link, x + off, qy + off, px);
                 } catch (e) { log.warn('qr: ' + e); }
-                wrap(cv, tr('Scan to read the full story on your phone'), box, 18, L, 2).forEach((ln, j) => cv.text(ln, x + box / 2, qy + box + 28 + j * 22, 18, t.dim, at(L, { align: 'center' })));
-                if (cv.own) {
-                    G.button(cv, t, x, 462, 140, 44, tr('Back'), () => closeStory());
-                    G.button(cv, t, x + 160, 462, 140, 44, tr('Next story'), () => nextStory(), { primary: true });
-                }
+                wrap(cv, tr('Scan to read the full story on your phone'), 330, 18, L, 2).forEach((ln, j) => cv.text(ln, x + box / 2, qy + box + 28 + j * 22, 18, t.dim, at(L, { align: 'center' })));
+            }
+            // large buttons under the QR code, each as wide as its word needs (the labels fit in either language)
+            if (cv.own) {
+                const bh = 64, gap = 14, size = bh * 0.4;
+                const wOf = (s) => Math.ceil(cv.textWidth(String(s).toUpperCase(), size, { font: 'bold', spacing: 1.5 }) + bh * 0.9);
+                const wb = Math.max(150, wOf(tr('Back'))), wn = Math.max(190, wOf(tr('Next story')));
+                const right = 1556, xn = right - wn, xb = xn - gap - wb;
+                G.button(cv, t, xb, 426, wb, bh, tr('Back'), () => closeStory());
+                G.button(cv, t, xn, 426, wn, bh, tr('Next story'), () => nextStory(), { primary: true });
             }
         }
 

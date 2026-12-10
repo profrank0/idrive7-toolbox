@@ -8,7 +8,7 @@ const RO = {
     'World': 'Internațional',
     'Sport': 'Sport',
     'Next category': 'Categoria următoare',
-    'Next story': 'Știrea următoare',
+    'Next story': 'Următoarea',
     'Open': 'Deschide',
     'Back': 'Înapoi',
     'Settings': 'Setări',
