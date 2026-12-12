@@ -353,7 +353,7 @@ mgu.run({
             const wsig = () => [lang(), st.fc && st.fc.at, st.place, st.error ? 1 : 0, Math.floor(Date.now() / 600e3)].join('|');
             // (the kit writes the layout's fixed cells, app.json startWidget.cells, to each placed widget itself)
             ctx.widget.loop(1, (inst) => {
-                widgetCells(inst, smallLines);
+                widgetCells(inst, smallLines, bigLines);
                 if (!inst.big) return null;
                 const s = wsig();
                 if (drawn[inst.spawnId] === s) return null;      // unchanged: nothing to push
@@ -365,11 +365,11 @@ mgu.run({
         }
         /*
          * The small widget (a single tile, like Media/Radio) shows no picture: the layout's own text lines instead.
-         * The big one gets them empty (the picture has the whole widget).
+         * The big one gets only the title (drawn sharp by the HMI above the picture, whose top it fades).
          */
         const wtext = {};
-        function widgetCells(inst, small) {
-            const lines = inst.big ? {} : small();
+        function widgetCells(inst, small, big) {
+            const lines = inst.big ? big() : small();
             const cells = { Title: lines.title || '', TextRecordings: lines.line1 || '', TextCam: lines.line2 || '',
                 TimeElapsed: lines.left || '', TimeRemaining: lines.right || '' };
             const prev = wtext[inst.spawnId] || (wtext[inst.spawnId] = {});
@@ -379,6 +379,25 @@ mgu.run({
                 ctx.widget.set(inst.spawnId, k, cells[k], 'Text');
             });
             if (prev.ProgressbarVisible !== false) { prev.ProgressbarVisible = false; ctx.widget.set(inst.spawnId, 'ProgressbarVisible', false, 'Bool'); }
+        }
+        /*
+         * Once per version, on the car: which home-screen widget layouts the HMI has and whether it draws their
+         * picture through the dark-edged mask (kit/hmi_widgets.js, read-only). The result goes to the log and to
+         * widget-layouts.txt, to look for a layout that shows the picture as it is.
+         */
+        if (!demo) setTimeout(() => {
+            const fs = require('fs'), path = require('path');
+            const mark = path.join(ctx.dataDir, 'widget-layouts.txt');
+            try { if (fs.readFileSync(mark, 'utf8').indexOf('version ' + ctx.spec.version + '\n') === 0) return; } catch (e) { /* not yet */ }
+            const HW = require('./kit/hmi_widgets');
+            HW.scan({}).then((r) => {
+                const txt = HW.text(r);
+                try { fs.writeFileSync(mark, 'version ' + ctx.spec.version + '\n' + txt); } catch (e) { /* the log has it */ }
+                txt.split('\n').filter((l) => l.trim()).slice(0, 400).forEach((l) => log.info('widget layouts: ' + l));
+            }, (e) => log.warn('widget layouts: ' + e));
+        }, 90000);
+        function bigLines() {
+            return { title: (st.place || sourceText()) + (st.error ? '  ·  ' + tr('no internet') : '') };
         }
         function smallLines() {
             if (!st.fc) return { title: tr('Weather'), line1: tr('No forecast yet'), line2: tr('Waiting for internet...') };
@@ -398,7 +417,7 @@ mgu.run({
         const WC = { text: '#ffffff', soft: '#e2e2e2', warn: '#ffb43c', line: withAlpha('#ffffff', 0.35) };
         function drawWidget(cv, w, h, safe) {
             cv.clear([0, 0, 0, 0]);
-            const x0 = Math.round(w * (safe[0] + 0.03)), x1 = w - x0, y0 = Math.round(h * (safe[1] + 0.1)), y1 = h - Math.round(h * safe[1] * 0.5);
+            const x0 = Math.round(w * (safe[0] + 0.05)), x1 = w - x0, y0 = Math.round(h * (safe[1] + 0.08)), y1 = h - Math.round(h * safe[1] * 0.7);
             const iw = x1 - x0;
             if (!st.fc) {
                 cv.text(tr('No forecast yet'), w / 2, h / 2, 20, WC.text, Object.assign({ align: 'center' }, LB));
@@ -406,11 +425,8 @@ mgu.run({
                 return cv;
             }
             const c = st.fc.current, today = daysAhead()[0] || {};
-            const status = st.error ? tr('no internet') : ageText();
-            const sw = cv.textWidth(status, 13, LB);
-            cv.text(fit(cv, st.place || sourceText(), iw - sw - 12, 18, LB), x0, y0 + 14, 18, WC.text, LB);
-            cv.text(status, x1, y0 + 14, 13, st.error ? WC.warn : WC.soft, Object.assign({ align: 'right' }, LB));
-            const my = y0 + 64;
+            // (the place is the layout's title, above the picture)
+            const my = y0 + 44;
             icons.draw(cv, c.weather_code, c.is_day, x0 + 38, my - 10, 76);
             const tw = cv.text(isNum(c.temperature_2m) ? String(Math.round(c.temperature_2m)) : '--', x0 + 82, my + 16, 66, WC.text, { font: 'num', literal: true });
             cv.text('°', x0 + 84 + tw, my - 18, 26, WC.text, LB);

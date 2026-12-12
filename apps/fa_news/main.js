@@ -263,7 +263,7 @@ mgu.run({
             const page = () => Math.floor(Date.now() / 12000) % 3;
             const wsig = () => [lang(), store.lastOk(), st.error ? 1 : 0, page(), Math.floor(Date.now() / 60e3), settings.get('theme')].join('|');
             ctx.widget.loop(1, (inst) => {
-                widgetCells(inst, smallLines);
+                widgetCells(inst, smallLines, bigLines);
                 if (!inst.big) return null;
                 const s = wsig();
                 if (drawn[inst.spawnId] === s) return null;
@@ -274,11 +274,11 @@ mgu.run({
         }
         /*
          * The small widget (a single tile, like Media/Radio) shows no picture: the layout's own text lines instead.
-         * The big one gets them empty (the picture has the whole widget).
+         * The big one gets only the title (drawn sharp by the HMI above the picture, whose top it fades).
          */
         const wtext = {};
-        function widgetCells(inst, small) {
-            const lines = inst.big ? {} : small();
+        function widgetCells(inst, small, big) {
+            const lines = inst.big ? big() : small();
             const cells = { Title: lines.title || '', TextRecordings: lines.line1 || '', TextCam: lines.line2 || '',
                 TimeElapsed: lines.left || '', TimeRemaining: lines.right || '' };
             const prev = wtext[inst.spawnId] || (wtext[inst.spawnId] = {});
@@ -288,6 +288,10 @@ mgu.run({
                 ctx.widget.set(inst.spawnId, k, cells[k], 'Text');
             });
             if (prev.ProgressbarVisible !== false) { prev.ProgressbarVisible = false; ctx.widget.set(inst.spawnId, 'ProgressbarVisible', false, 'Bool'); }
+        }
+        function bigLines() {
+            const last = demo ? Date.now() : store.lastOk();
+            return { title: (lang() === 'ro' ? 'Stiri' : 'News') + (st.error ? '  ·  ' + (lang() === 'ro' ? 'fără internet' : 'no internet') : last ? '  ·  ' + T.age(lang(), last) : '') };
         }
         /** the small widget: the newest stories in turn, one at a time */
         function smallLines() {
@@ -301,20 +305,18 @@ mgu.run({
         const WC = { text: '#ffffff', soft: '#e2e2e2', warn: '#ffb43c' };
         function drawWidget(cv, w, h, safe, pg) {
             cv.clear([0, 0, 0, 0]);
-            const x0 = Math.round(w * (safe[0] + 0.03)), x1 = w - x0, y0 = Math.round(h * (safe[1] + 0.1)), iw = x1 - x0;
+            const x0 = Math.round(w * (safe[0] + 0.05)), x1 = w - x0, y0 = Math.round(h * (safe[1] + 0.08)), iw = x1 - x0;
             const all = demo ? sample.items() : store.items(enabled().map((s) => s.id), maxAge(), Date.now());
-            cv.text(lang() === 'ro' ? 'Stiri' : 'News', x0, y0 + 14, 18, WC.text, LB);
-            const last = demo ? Date.now() : store.lastOk();
-            cv.text(st.error ? (lang() === 'ro' ? 'fără internet' : 'no internet') : last ? T.age(lang(), last) : '', x1, y0 + 14, 13, st.error ? WC.warn : WC.soft, at(LB, { align: 'right' }));
-            if (!all.length) { cv.text(tr('No news yet'), x0, y0 + 54, 16, WC.soft, LB); return cv; }
+            // (the name and age are the layout's title, above the picture)
+            if (!all.length) { cv.text(tr('No news yet'), x0, y0 + 30, 16, WC.soft, LB); return cv; }
             // two stories at a time, in turn
             const show = all.slice(0, 8), pages = Math.max(1, Math.ceil(show.length / 2)), p = pg % pages;
             show.slice(p * 2, p * 2 + 2).forEach((it, i) => {
-                const y = y0 + 34 + i * 66;
+                const y = y0 + 4 + i * 66;
                 cv.text(it.source + ' · ' + T.age(lang(), it.at), x0, y + 4, 12, WC.soft, LB);
                 wrap(cv, it.title, iw, 16, LB, 2).forEach((ln, j) => cv.text(ln, x0, y + 24 + j * 20, 16, WC.text, LB));
             });
-            for (let i = 0; i < pages; i++) cv.circle(x1 - (pages - 1 - i) * 11, y0 + 34 + 2 * 66 + 2, 3, i === p ? WC.text : withAlpha(WC.text, 0.4));
+            for (let i = 0; i < pages; i++) cv.circle(x1 - (pages - 1 - i) * 11, y0 + 4 + 2 * 66 + 2, 3, i === p ? WC.text : withAlpha(WC.text, 0.4));
             return cv;
         }
         if (process.env.NEWS_WIDGET_OUT) {

@@ -173,6 +173,7 @@ Pe PC aplicațiile afișează date demo. Cu `WEATHER_LIVE=1` / `NEWS_LIVE=1` în
 - Codul aplicației: GPL-3.0-or-later (`LICENSE`).
 - `kit/`: MIT, © cauliflowermossgrape și contribuitorii ([idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps)), cu `uplink.js`, `tls_dates.js`, `certs.js` din [idrive7-system-monitor](https://github.com/hexlay/idrive7-system-monitor) (`LICENSE.MIT`).
 - Confort: comenzile pentru scaune după [Seats](https://github.com/IterioDev/car-apps) de IterioDev (doar ca sursă de informații, fără cod preluat) și pentru încălzire după [Heating Comfort](https://github.com/NamelsMissing/mgu-apps) de NamelsMissing (GPL-3.0, `docs/sgbd-seat-heating.md`).
+- `kit/runtime/hmi_widgets.js` (citește layout-urile de widget ale HMI-ului) e de la [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps), licență MIT.
 - Decodarea GPS urmează `car_gps_stub.js` din [bmw-hud-nav](https://github.com/bigfu-99/bmw-hud-nav) (MIT).
 - Fonturile Ubuntu: Ubuntu Font Licence (`kit/runtime/fonts/UFL-Ubuntu.txt`).
 - Date meteo: [Open-Meteo.com](https://open-meteo.com), CC BY 4.0, gratuit pentru uz necomercial. Nume de locuri: © contribuitorii OpenStreetMap, ODbL.
@@ -345,6 +346,7 @@ On a PC the apps show demo data. With `WEATHER_LIVE=1` / `NEWS_LIVE=1` they try 
 - The app's code: GPL-3.0-or-later (`LICENSE`).
 - `kit/`: MIT, © cauliflowermossgrape and contributors ([idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps)), with `uplink.js`, `tls_dates.js`, `certs.js` from [idrive7-system-monitor](https://github.com/hexlay/idrive7-system-monitor) (`LICENSE.MIT`).
 - Confort: the seat commands after IterioDev's [Seats](https://github.com/IterioDev/car-apps) (as a source of information only, no code taken) and the heating after NamelsMissing's [Heating Comfort](https://github.com/NamelsMissing/mgu-apps) (GPL-3.0, `docs/sgbd-seat-heating.md`).
+- `kit/runtime/hmi_widgets.js` (reads the HMI's widget layouts) is from [arefahmad/idrive7-apps](https://github.com/arefahmad/idrive7-apps), MIT License.
 - The GPS decoding follows `car_gps_stub.js` from [bmw-hud-nav](https://github.com/bigfu-99/bmw-hud-nav) (MIT).
 - The Ubuntu fonts: Ubuntu Font Licence (`kit/runtime/fonts/UFL-Ubuntu.txt`).
 - Weather data: [Open-Meteo.com](https://open-meteo.com), CC BY 4.0, free for non-commercial use. Place names: © OpenStreetMap contributors, ODbL.

@@ -2,7 +2,7 @@
   "id": "fa_news",
   "title": "Stiri",
   "description": "The latest headlines from Romanian and international news sites (RSS): Romania, Auto & Tech, World, Sport, each source on or off; the feed's summary and a QR code to read the story on your phone; a home-screen widget. Over the MGU Store's internet uplink. Romanian or English.",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "vendor": "custom",
   "loggingId": "OAFN",
   "iconGlyph": "N",
