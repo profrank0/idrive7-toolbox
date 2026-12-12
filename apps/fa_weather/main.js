@@ -353,13 +353,43 @@ mgu.run({
             const wsig = () => [lang(), st.fc && st.fc.at, st.place, st.error ? 1 : 0, Math.floor(Date.now() / 600e3)].join('|');
             // (the kit writes the layout's fixed cells, app.json startWidget.cells, to each placed widget itself)
             ctx.widget.loop(1, (inst) => {
+                widgetCells(inst, smallLines);
+                if (!inst.big) return null;
                 const s = wsig();
                 if (drawn[inst.spawnId] === s) return null;      // unchanged: nothing to push
                 drawn[inst.spawnId] = s;
                 return drawWidget(wc, ws[0], ws[1], safe).canvas;
             });
             // placed, shown again, resized: draw it afresh (and update if the forecast is old)
-            ctx.widget.onChange(() => { Object.keys(drawn).forEach((k2) => delete drawn[k2]); if (due(Date.now())) update('widget'); });
+            ctx.widget.onChange(() => { Object.keys(drawn).forEach((k2) => delete drawn[k2]); Object.keys(wtext).forEach((k2) => delete wtext[k2]); if (due(Date.now())) update('widget'); });
+        }
+        /*
+         * The small widget (a single tile, like Media/Radio) shows no picture: the layout's own text lines instead.
+         * The big one gets them empty (the picture has the whole widget).
+         */
+        const wtext = {};
+        function widgetCells(inst, small) {
+            const lines = inst.big ? {} : small();
+            const cells = { Title: lines.title || '', TextRecordings: lines.line1 || '', TextCam: lines.line2 || '',
+                TimeElapsed: lines.left || '', TimeRemaining: lines.right || '' };
+            const prev = wtext[inst.spawnId] || (wtext[inst.spawnId] = {});
+            Object.keys(cells).forEach((k) => {
+                if (prev[k] === cells[k]) return;
+                prev[k] = cells[k];
+                ctx.widget.set(inst.spawnId, k, cells[k], 'Text');
+            });
+            if (prev.ProgressbarVisible !== false) { prev.ProgressbarVisible = false; ctx.widget.set(inst.spawnId, 'ProgressbarVisible', false, 'Bool'); }
+        }
+        function smallLines() {
+            if (!st.fc) return { title: tr('Weather'), line1: tr('No forecast yet'), line2: tr('Waiting for internet...') };
+            const c = st.fc.current, today = daysAhead()[0] || {};
+            // (the text cells show no degree sign)
+            const dc = (v) => (isNum(v) ? Math.round(v) + ' C' : '--');
+            return {
+                title: dc(c.temperature_2m) + '  ' + T.weather(lang(), c.weather_code),
+                line1: 'max ' + dc(today.temperature_2m_max) + '  min ' + dc(today.temperature_2m_min) + '  ·  ' + tr('Feels like') + ' ' + dc(c.apparent_temperature),
+                line2: (st.place || sourceText()) + '  ·  ' + (st.error ? tr('no internet') : ageText()),
+            };
         }
         /*
          * The HMI shows the widget's picture faded (more towards the edges, the top most) over the tile: white text,
@@ -368,7 +398,7 @@ mgu.run({
         const WC = { text: '#ffffff', soft: '#e2e2e2', warn: '#ffb43c', line: withAlpha('#ffffff', 0.35) };
         function drawWidget(cv, w, h, safe) {
             cv.clear([0, 0, 0, 0]);
-            const x0 = Math.round(w * (safe[0] + 0.03)), x1 = w - x0, y0 = Math.round(h * (safe[1] + 0.07)), y1 = h - Math.round(h * safe[1] * 0.5);
+            const x0 = Math.round(w * (safe[0] + 0.03)), x1 = w - x0, y0 = Math.round(h * (safe[1] + 0.1)), y1 = h - Math.round(h * safe[1] * 0.5);
             const iw = x1 - x0;
             if (!st.fc) {
                 cv.text(tr('No forecast yet'), w / 2, h / 2, 20, WC.text, Object.assign({ align: 'center' }, LB));

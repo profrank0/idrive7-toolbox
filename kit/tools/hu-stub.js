@@ -79,7 +79,7 @@ function headUnit(stage, o) {
         display._send = (n, x, s) => send(n, x, s, true);
     }
     const WIDGETS = hu.WIDGETS = [{ spawnId: 1, big: false, size: 1, visible: true }, { spawnId: 2, big: true, size: 2, visible: true }];
-    hu.widgetFn = null;
+    hu.widgetFn = null; hu.widgetCells = {};
     const ctx = hu.ctx = {
         ui, settings, spec, dataDir: out, log, display,
         canvas: (w, h) => display.canvas(w, h),
@@ -98,7 +98,8 @@ function headUnit(stage, o) {
         // the emulator has no home screen
         widget: live ? { ready: false, active: () => false, instances: () => [], onChange() {}, onTap() {}, set: async () => {}, image() {}, loop() {} }
             : spec.startWidget ? {
-                ready: true, active: () => true, instances: () => WIDGETS, onChange() {}, onTap() {}, set: async () => {},
+                ready: true, active: () => true, instances: () => WIDGETS, onChange() {}, onTap() {},
+                set: async (id, cell, v) => { (hu.widgetCells[id] = hu.widgetCells[id] || {})[cell] = v; if (process.env.PREVIEW_CELLS) console.log('widget ' + id + ' ' + cell + ' = ' + JSON.stringify(v)); },
                 loop: (fps, fn) => { hu.widgetFn = fn; },
             } : null,
     };

@@ -263,18 +263,45 @@ mgu.run({
             const page = () => Math.floor(Date.now() / 12000) % 3;
             const wsig = () => [lang(), store.lastOk(), st.error ? 1 : 0, page(), Math.floor(Date.now() / 60e3), settings.get('theme')].join('|');
             ctx.widget.loop(1, (inst) => {
+                widgetCells(inst, smallLines);
+                if (!inst.big) return null;
                 const s = wsig();
                 if (drawn[inst.spawnId] === s) return null;
                 drawn[inst.spawnId] = s;
                 return drawWidget(wc, ws[0], ws[1], safe, page()).canvas;
             });
-            ctx.widget.onChange(() => { Object.keys(drawn).forEach((x) => delete drawn[x]); if (due(Date.now())) update('widget'); });
+            ctx.widget.onChange(() => { Object.keys(drawn).forEach((x) => delete drawn[x]); Object.keys(wtext).forEach((x) => delete wtext[x]); if (due(Date.now())) update('widget'); });
+        }
+        /*
+         * The small widget (a single tile, like Media/Radio) shows no picture: the layout's own text lines instead.
+         * The big one gets them empty (the picture has the whole widget).
+         */
+        const wtext = {};
+        function widgetCells(inst, small) {
+            const lines = inst.big ? {} : small();
+            const cells = { Title: lines.title || '', TextRecordings: lines.line1 || '', TextCam: lines.line2 || '',
+                TimeElapsed: lines.left || '', TimeRemaining: lines.right || '' };
+            const prev = wtext[inst.spawnId] || (wtext[inst.spawnId] = {});
+            Object.keys(cells).forEach((k) => {
+                if (prev[k] === cells[k]) return;
+                prev[k] = cells[k];
+                ctx.widget.set(inst.spawnId, k, cells[k], 'Text');
+            });
+            if (prev.ProgressbarVisible !== false) { prev.ProgressbarVisible = false; ctx.widget.set(inst.spawnId, 'ProgressbarVisible', false, 'Bool'); }
+        }
+        /** the small widget: the newest stories in turn, one at a time */
+        function smallLines() {
+            const all = demo ? sample.items() : store.items(enabled().map((x) => x.id), maxAge(), Date.now());
+            const title = lang() === 'ro' ? 'Stiri' : 'News';
+            if (!all.length) return { title, line1: st.error ? (lang() === 'ro' ? 'fără internet' : 'no internet') : tr('No news yet') };
+            const show = all.slice(0, 6), it = show[Math.floor(Date.now() / 12000) % show.length];
+            return { title: it.source + '  ·  ' + T.age(lang(), it.at), line1: it.title };
         }
         /* The HMI shows the widget's picture faded (the top most): white text, light grey, bold, larger, further in. */
         const WC = { text: '#ffffff', soft: '#e2e2e2', warn: '#ffb43c' };
         function drawWidget(cv, w, h, safe, pg) {
             cv.clear([0, 0, 0, 0]);
-            const x0 = Math.round(w * (safe[0] + 0.03)), x1 = w - x0, y0 = Math.round(h * (safe[1] + 0.07)), iw = x1 - x0;
+            const x0 = Math.round(w * (safe[0] + 0.03)), x1 = w - x0, y0 = Math.round(h * (safe[1] + 0.1)), iw = x1 - x0;
             const all = demo ? sample.items() : store.items(enabled().map((s) => s.id), maxAge(), Date.now());
             cv.text(lang() === 'ro' ? 'Stiri' : 'News', x0, y0 + 14, 18, WC.text, LB);
             const last = demo ? Date.now() : store.lastOk();

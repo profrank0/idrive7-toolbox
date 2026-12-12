@@ -557,7 +557,9 @@ function wireSettings(ctx) {
 // widget text cells: ASCII only, as before the Chinese text support. A widget has its own string
 // bundle, without the app's SID_CN_DYNAMIC slots, so non-ASCII text can't go through StringIds there.
 function widgetText(s) {
-    return String(s).replace(/°/g, '').replace(/[^\x20-\x7e]/g, '');
+    // the layout's text cells show plain ASCII: letters lose their accents (ș > s, î > i), not the whole letter
+    return String(s).replace(/°/g, '').replace(/[\u00b7\u2022]/g, '-').replace(/[\u201c\u201d\u201e]/g, '"').replace(/[\u2018\u2019]/g, "'")
+        .replace(/[\u2013\u2014]/g, '-').replace(/\u2026/g, '...').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '');
 }
 
 /* ---------------- run ---------------- */
