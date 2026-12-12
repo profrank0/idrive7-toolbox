@@ -361,35 +361,41 @@ mgu.run({
             // placed, shown again, resized: draw it afresh (and update if the forecast is old)
             ctx.widget.onChange(() => { Object.keys(drawn).forEach((k2) => delete drawn[k2]); if (due(Date.now())) update('widget'); });
         }
+        /*
+         * The HMI shows the widget's picture faded (more towards the edges, the top most) over the tile: white text,
+         * light grey instead of the theme's dim, bold, larger, and everything a little further in from the top.
+         */
+        const WC = { text: '#ffffff', soft: '#e2e2e2', warn: '#ffb43c', line: withAlpha('#ffffff', 0.35) };
         function drawWidget(cv, w, h, safe) {
-            const t = ctx.theme();
             cv.clear([0, 0, 0, 0]);
-            const x0 = Math.round(w * safe[0]), x1 = w - x0, y0 = Math.round(h * safe[1]), y1 = h - Math.round(h * safe[1] * 0.6);
+            const x0 = Math.round(w * (safe[0] + 0.03)), x1 = w - x0, y0 = Math.round(h * (safe[1] + 0.07)), y1 = h - Math.round(h * safe[1] * 0.5);
             const iw = x1 - x0;
             if (!st.fc) {
-                cv.text(tr('No forecast yet'), w / 2, h / 2, 18, t.text, Object.assign({ align: 'center' }, LB));
-                cv.text(tr('Waiting for internet...'), w / 2, h / 2 + 24, 14, t.dim, Object.assign({ align: 'center' }, L));
+                cv.text(tr('No forecast yet'), w / 2, h / 2, 20, WC.text, Object.assign({ align: 'center' }, LB));
+                cv.text(tr('Waiting for internet...'), w / 2, h / 2 + 26, 16, WC.soft, Object.assign({ align: 'center' }, LB));
                 return cv;
             }
             const c = st.fc.current, today = daysAhead()[0] || {};
-            cv.text(fit(cv, st.place || sourceText(), iw - 70, 17, LB), x0, y0 + 14, 17, t.text, LB);
-            cv.text(st.error ? tr('no internet') : ageText(), x1, y0 + 14, 12, st.error ? t.warn : t.dim, Object.assign({ align: 'right' }, L));
-            const my = y0 + 66;
-            icons.draw(cv, c.weather_code, c.is_day, x0 + 38, my - 8, 72);
-            const tw = cv.text(isNum(c.temperature_2m) ? String(Math.round(c.temperature_2m)) : '--', x0 + 80, my + 14, 60, t.text, { font: 'num', literal: true });
-            cv.text('°', x0 + 82 + tw, my - 18, 24, t.dim, LB);
-            const rx = x0 + 104 + tw;
-            cv.text(fit(cv, T.weather(lang(), c.weather_code), x1 - rx, 15, LB), rx, my - 14, 15, t.text, LB);
-            cv.text('max ' + deg(today.temperature_2m_max) + '  min ' + deg(today.temperature_2m_min), rx, my + 6, 13, t.dim, L);
-            cv.text(tr('Feels like') + ' ' + deg(c.apparent_temperature), rx, my + 24, 12, t.dim, L);
+            const status = st.error ? tr('no internet') : ageText();
+            const sw = cv.textWidth(status, 13, LB);
+            cv.text(fit(cv, st.place || sourceText(), iw - sw - 12, 18, LB), x0, y0 + 14, 18, WC.text, LB);
+            cv.text(status, x1, y0 + 14, 13, st.error ? WC.warn : WC.soft, Object.assign({ align: 'right' }, LB));
+            const my = y0 + 64;
+            icons.draw(cv, c.weather_code, c.is_day, x0 + 38, my - 10, 76);
+            const tw = cv.text(isNum(c.temperature_2m) ? String(Math.round(c.temperature_2m)) : '--', x0 + 82, my + 16, 66, WC.text, { font: 'num', literal: true });
+            cv.text('°', x0 + 84 + tw, my - 18, 26, WC.text, LB);
+            const rx = x0 + 106 + tw;
+            cv.text(fit(cv, T.weather(lang(), c.weather_code), x1 - rx, 18, LB), rx, my - 14, 18, WC.text, LB);
+            cv.text('max ' + deg(today.temperature_2m_max) + '  min ' + deg(today.temperature_2m_min), rx, my + 8, 15, WC.soft, LB);
+            cv.text(tr('Feels like') + ' ' + deg(c.apparent_temperature), rx, my + 28, 14, WC.soft, LB);
             // the next hours, every third
-            const hs = hoursAhead(13).filter((x, i) => i > 0 && i % 3 === 0).slice(0, 4), cw = iw / 4, by = y1 - 44;
-            cv.fillRect(x0, by - 6, iw, 1, withAlpha('#ffffff', 0.15));
+            const hs = hoursAhead(13).filter((x, i) => i > 0 && i % 3 === 0).slice(0, 4), cw = iw / 4, by = y1 - 46;
+            cv.fillRect(x0, by - 8, iw, 1.5, WC.line);
             hs.forEach((hr, i) => {
                 const x = x0 + cw * i + cw / 2;
-                cv.text(hhmm(local(hr.t, st.fc.offset)), x, by + 10, 11, t.dim, Object.assign({ align: 'center' }, L));
-                icons.draw(cv, hr.weather_code, hr.is_day, x - 14, by + 26, 24);
-                cv.text(deg(hr.temperature_2m), x + 14, by + 32, 14, t.text, Object.assign({ align: 'center' }, LB));
+                cv.text(hhmm(local(hr.t, st.fc.offset)), x, by + 10, 13, WC.soft, Object.assign({ align: 'center' }, LB));
+                icons.draw(cv, hr.weather_code, hr.is_day, x - 15, by + 28, 26);
+                cv.text(deg(hr.temperature_2m), x + 15, by + 34, 16, WC.text, Object.assign({ align: 'center' }, LB));
             });
             return cv;
         }
