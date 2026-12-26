@@ -80,7 +80,7 @@ var crypto = require('crypto');
 var path = require('path');
 var conf = require('./aapd_conf.js');
 var locator = require('./aapd_locate.js');
-var cpLocate = require('./carplay_locate.js'), buildId = cpLocate.buildId;
+var elfReader = require('./elf.js'), buildId = elfReader.buildId;
 var headUnit = require('./head_unit.js');
 var record = require('./patch_record.js');
 var fileMode = require('./file_mode.js');
@@ -94,7 +94,7 @@ var report = require('./patch_report.js');
  * shipped file's; stock, the shipped
  * bytes at every offset an earlier release wrote; loads and unloaded, the
  * SHA-256 of each loaded segment of the shipped file and of the bytes none
- * loads (carplay_locate.js loadedParts), which the probe names where a file
+ * loads (elf.js loadedParts), which the probe names where a file
  * differs. Whether a build is patched never depends on it. */
 var SHIPPED = {
     /* aapd 22.39.3+gitrAUTOINC+d5a1db18c4-r0 */
@@ -121,9 +121,9 @@ var REDIRECT = [CONF_STOCK, CONF_RUN];
  * arm nothing of it (inmem.js). */
 var RECORD = 3;
 /* The record version of a plan with an aa-layouts line: releases before
- * 0.18.0, whose library refuses the line and with it the plan, arm nothing
- * of it (v 5 is carplay's plan with a cp-layouts line). */
-var RECORD_LAYOUTS = 6;
+ * 0.21.1, whose library refuses the line and with it the plan, arm nothing
+ * of it (v 6 is the line without the 1280x720 stream, 0.18.0 to 0.21.0's). */
+var RECORD_LAYOUTS = 7;
 /* Cinemo's Android Auto library, which the plan's aa-layouts line is
  * located in (PATCH.md "Android Auto's cluster map layouts"), and the files
  * that line names: the catalogue patchd writes, the folder of the select
@@ -217,7 +217,7 @@ function trusted(file) {
 
 function binOther(cur, orig) {
     var a = buildId(cur), b = buildId(orig);
-    if (a && b && a !== b) return cpLocate.BUILD_ID_DIFFERS;
+    if (a && b && a !== b) return elfReader.BUILD_ID_DIFFERS;
     if (cur.length !== orig.length) return 'its size differs';
     if (a && b) return null;
     for (var i = 0, n = 0; i < cur.length; i++) if (cur[i] !== orig[i] && ++n > SAME_BUILD_MAX_DIFF) return 'more than ' + SAME_BUILD_MAX_DIFF + ' bytes differ';
@@ -261,7 +261,7 @@ function undos(t, bin, preC) {
             var so;
             if (f[1]) {
                 var id = preC ? preC.loc.buildId : buildId(cur), ship = id && SHIPPED[id];
-                so = ship && (preC ? preC.sha256 : sha256(cur)) === ship.sha256 ? cur : cpLocate.stockOriginal(SHIPPED, cur);
+                so = ship && (preC ? preC.sha256 : sha256(cur)) === ship.sha256 ? cur : elfReader.stockOriginal(SHIPPED, cur);
             } else {
                 so = conf.stockOriginal(cur.toString('utf8'));
             }
@@ -399,7 +399,7 @@ function cmdStatus(t) {
     line('restorable', why ? 'no (' + why + ')' : 'yes');
     /* aapd another build than its backup by its build-id (a car software
      * update replaced it), and nothing else in the way of a revert */
-    line('replaced', why && us[0].p && us[0].p.other === cpLocate.BUILD_ID_DIFFERS && !(us[1].p && (us[1].p.err || us[1].p.other)) ? 'yes' : 'no');
+    line('replaced', why && us[0].p && us[0].p.other === elfReader.BUILD_ID_DIFFERS && !(us[1].p && (us[1].p.err || us[1].p.other)) ? 'yes' : 'no');
     line('undo', undoLine(us));
     var modified = !c.bad.length && notPristine(c);
     line('known', c.bad.length ? 'NO — ' + c.bad[0] : modified ? 'yes, modified build (' + modified + ')' : 'yes, pristine ' + label(c));
@@ -428,7 +428,7 @@ function cmdProbe(t, file) {
     line('sha256', c.sha256);
     line('build-id', c.loc.buildId || 'none');
     line('version', c.loc.version || 'unknown');
-    var d = SHIPPED[c.loc.buildId] && cpLocate.partsDiffering(SHIPPED[c.loc.buildId], buf);
+    var d = SHIPPED[c.loc.buildId] && elfReader.partsDiffering(SHIPPED[c.loc.buildId], buf);
     if (d && d.length) line('differs', d.join(', '));
     line('patch-rev', String(PATCH_REV));
     SITES.forEach(function (e) {
@@ -459,7 +459,7 @@ function cmdRevert(t, yes, force, dropBackup) {
         /* Another build by its build-id (a car software update replaced
          * it): with --drop-backup its backup, of a build no longer there,
          * goes and the file stays. */
-        if (x.p.other && !force && dropBackup && x.p.other === cpLocate.BUILD_ID_DIFFERS) { process.stdout.write(x.file + ' is another build than its backup (' + x.p.other + '); left as it is\n'); return; }
+        if (x.p.other && !force && dropBackup && x.p.other === elfReader.BUILD_ID_DIFFERS) { process.stdout.write(x.file + ' is another build than its backup (' + x.p.other + '); left as it is\n'); return; }
         if (x.p.other && !force) { left.push(x.file + ' is another build than its backup (' + x.p.other + '); left as it is (--force overwrites it)'); return; }
         if (!yes) die('pass --yes to proceed');
         /* At its original already: only the mode and owner. */
@@ -510,6 +510,20 @@ function writeFileWhole(file, data) {
     fs.renameSync(tmp, file);
 }
 
+function binaryPlan(buf, c) {
+    var out = Buffer.from(buf), sites = planSites(c);
+    sites.forEach(function (e) { Buffer.from(c.loc[e[0]].patched, 'hex').copy(out, c.loc[e[0]].offset); });
+    var oc = classify(out);
+    if (!sameBuild(c, oc) || sites.some(function (e) { return e[0] === 'readystart' ? oc.loc[e[0]].offset !== c.loc[e[0]].offset : false; }) ||
+        sites.some(function (e) { return !oc.loc[e[0]].ok || oc.loc[e[0]].state !== 'patched'; }))
+        die('refusing: the edited image does not verify');
+    var p = plans().planOf(buf, out, planRegions(c), planNames(c), c.loc.buildId, [REDIRECT]);
+    if (p.err) die('refusing: ' + p.err);
+    var o = plans().overlay(buf, p.text);
+    if (o.err || !o.buf.equals(out)) die('refusing: the plan does not reproduce the edited image (' + (o.err || 'bytes differ') + ')');
+    return { plan: p, out: out };
+}
+
 /* `plan`: the patch, as a plan for libwocpatch.so, made from aapd on disk,
  * which must be the pristine build (it is what the process maps), and the
  * copy of aapd.conf with the cluster geometry the plan redirects aapd's
@@ -541,21 +555,12 @@ function cmdPlan(t, dpi, card, outFile, confOut) {
     if (!text) die('cannot read ' + t.conf);
     var confWhy = confNotOriginal(text.toString('utf8'));
     if (confWhy) die('refusing: ' + t.conf + ': ' + confWhy);
-    var out = Buffer.from(buf), sites = planSites(c);
-    sites.forEach(function (e) { Buffer.from(c.loc[e[0]].patched, 'hex').copy(out, c.loc[e[0]].offset); });
-    var oc = classify(out);
-    if (!sameBuild(c, oc) || sites.some(function (e) { return e[0] === 'readystart' ? oc.loc[e[0]].offset !== c.loc[e[0]].offset : false; }) ||
-        sites.some(function (e) { return !oc.loc[e[0]].ok || oc.loc[e[0]].state !== 'patched'; }))
-        die('refusing: the edited image does not verify');
-    var p = plans().planOf(buf, out, planRegions(c), planNames(c), c.loc.buildId, [REDIRECT]);
-    if (p.err) die('refusing: ' + p.err);
-    var o = plans().overlay(buf, p.text);
-    if (o.err || !o.buf.equals(out)) die('refusing: the plan does not reproduce the edited image (' + (o.err || 'bytes differ') + ')');
+    var base = binaryPlan(buf, c), p = base.plan;
     var lay = layoutsLine(buf, dpi, card);
     if (lay.line) {
         p.text = p.text.replace(/\nend (\d+)\n$/, '\n' + lay.line + '\nend $1\n');
         var o2 = plans().overlay(buf, p.text);
-        if (o2.err || !o2.buf.equals(out)) die('refusing: the plan with its aa-layouts line does not reproduce the edited image (' + (o2.err || 'bytes differ') + ')');
+        if (o2.err || !o2.buf.equals(base.out)) die('refusing: the plan with its aa-layouts line does not reproduce the edited image (' + (o2.err || 'bytes differ') + ')');
     }
     var copy;
     try { copy = Buffer.from(conf.transform(text.toString('utf8'), dpi, card, false, !!lay.line), 'utf8'); } catch (e) { die('refusing: ' + t.conf + ': ' + e.message); }
@@ -574,10 +579,11 @@ function cmdPlan(t, dpi, card, outFile, confOut) {
  * each located in the file on disk (cinemo_aa_layouts_locate.js):
  *   aa-layouts <catalogue> <run folder> <view socket> <build-id> <stream w>
  *              <stream h> <ui x y w h> <safe x y w h> <crop x y w h>
- *              <LIB_FACTS> <AAPD_FACTS>
- * (numbers hex). { line } or { why } when the library is missing or either
- * file is not located: the plan is then made without it, and the copy asks
- * for the 1280x720 stream. */
+ *              <LIB_FACTS> <AAPD_FACTS> <second stream w> <h>
+ * (numbers hex; the second stream is the copy's NARROW codec, which the
+ * phone takes when it does not take the first). { line } or { why } when
+ * the library is missing or either file is not located: the plan is then
+ * made without it, and the copy asks for the 1280x720 stream. */
 function layoutsLine(buf, dpi, card) {
     var L = require('./cinemo_aa_layouts_locate.js'), lib, r, a;
     try { lib = fs.readFileSync(CINEMO_AA); } catch (e) { return { why: CINEMO_AA + ': ' + e.code }; }
@@ -590,7 +596,7 @@ function layoutsLine(buf, dpi, card) {
     if (!a.ok) return { why: 'aapd: ' + a.reason };
     var m = conf.mapLayout(card, dpi), g = [m.stream.w, m.stream.h];
     [m.ui, m.safe, m.crop].forEach(function (q) { g.push(q.x, q.y, q.w, q.h); });
-    var nums = g.concat(L.LIB_FACTS.map(function (k) { return r.facts[k]; }), L.AAPD_FACTS.map(function (k) { return a.facts[k]; }));
+    var nums = g.concat(L.LIB_FACTS.map(function (k) { return r.facts[k]; }), L.AAPD_FACTS.map(function (k) { return a.facts[k]; }), [conf.STREAM.w, conf.STREAM.h]);
     return { line: ['aa-layouts', LAYOUTS_CATALOGUE, LAYOUTS_RUN, VIEW_SOCKET, r.buildId].concat(nums.map(function (n) { return n.toString(16); })).join(' ') };
 }
 

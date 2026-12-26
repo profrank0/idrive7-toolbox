@@ -46,11 +46,14 @@
 # layouts-catalogue.txt, layouts-carplay.session, layouts-carplay.active,
 # layouts-aa.session, layouts-aa.active: the cluster map layouts patchd
 # compiled and what carplay's and aapd's sessions took,
-# patchd-logs.json: patchd's carplay, marker, AVB and audio lines, its
+# patchd-logs.json: patchd's carplay, marker and AVB lines, its
 # DLT reader's health and its map layouts (with the refused ones and the
 # last runtime registration's outcome), perf.txt (perf.js: what uses the CPU and memory, measured
-# at this save; perf-open.txt from the snapshot just before, its apps named), and incidents.txt: the tools' INCIDENT lines with the
+# at this save; perf-open.txt from the snapshot just before, its apps named), processes.txt: every process with its
+# CPU over 3 s, memory, app or service and command line, and incidents.txt: the tools' INCIDENT lines with the
 # boots and this export, oldest first (logs_extra.js).
+# 0-summary.txt, to read first: the car's software, the map now, the problems
+# found and the versions installed; store-updater.log(.1): the Store's own log.
 # Everything is gathered in a folder of its own, then scrubbed into the
 # archive's (logs_extra.js scrub: VINs, MAC and IP addresses, network and
 # device names, keys and tokens); a file that cannot be scrubbed is left out.
@@ -91,6 +94,13 @@ copy() {
         cat "$1" > "$DIR/$2" 2>/dev/null || rm -f "$DIR/$2"
     fi
 }
+
+HERE=$(cd "$(dirname "$0")" 2>/dev/null && pwd)
+NODE=$(command -v node || echo /usr/bin/node)
+# first, so the work below is not in it
+if [ -f "$HERE/logs_extra.js" ]; then
+    "$NODE" "$HERE/logs_extra.js" processes "$DIR" > /dev/null 2>&1
+fi
 
 for tool in cluster-render waze-on-cluster; do
     for f in "$tool.log" "$tool.log.1"; do
@@ -139,8 +149,6 @@ if command -v journalctl >/dev/null 2>&1; then
     journalctl --list-boots --no-pager > "$DIR/boots.txt" 2>/dev/null
 fi
 
-HERE=$(cd "$(dirname "$0")" 2>/dev/null && pwd)
-NODE=$(command -v node || echo /usr/bin/node)
 if [ -f "$HERE/carplay_patch.js" ]; then
     "$NODE" "$HERE/carplay_patch.js" probe > "$DIR/carplay-probe.txt" 2>&1
 fi
@@ -234,6 +242,7 @@ UPLINK_LINES='^[^]]*\]: wifi: (the unit woke|taking |giving |keeping |unblocked 
 
 if [ -f "$HERE/logs_extra.js" ]; then
     "$NODE" "$HERE/logs_extra.js" incidents "$DIR" > /dev/null 2>&1
+    "$NODE" "$HERE/logs_extra.js" summary "$DIR" > /dev/null 2>&1
     "$NODE" "$HERE/logs_extra.js" scrub "$DIR" "$STAGE/$NAME" > /dev/null 2>&1 ||
         echo "the scrub failed; what it had not written is left out" >> "$STAGE/$NAME/left-out.txt"
 else

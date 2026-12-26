@@ -118,6 +118,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "زيت",
    "COOLANT": "تبريد",
+   "GEAR": "الترس",
    "Hide logo on the cluster": "إخفاء الشعار على العدادات",
    "Reinstall patch": "إعادة تثبيت التصحيح",
    "Display": "العرض",
@@ -154,7 +155,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "إبقاء خريطة HUD فوق النوافذ المنبثقة من BMW",
-   "Phone maps": "خرائط الهاتف",
    "Warnings take over": "التحذيرات لها الأولوية",
    "Song name": "اسم الأغنية",
    "Road": "الطريق",
@@ -175,7 +175,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "نفس عرض Apple Maps على الشاشتين",
    "(from next connection)": "(من الاتصال التالي)",
    "Turned off: CarPlay kept disconnecting": "أُوقف: انقطع اتصال CarPlay مرارًا",
-   "App": "التطبيق"
+   "App": "التطبيق",
+   "Instrument cluster not connected": "لوحة العدادات غير متصلة",
+   "Restart instrument cluster": "إعادة تشغيل لوحة العدادات",
+   "Only when parked": "فقط أثناء الوقوف"
   }
  },
  {
@@ -295,6 +298,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "OLEJ",
    "COOLANT": "CHLAZ.",
+   "GEAR": "RYCHL.",
    "Hide logo on the cluster": "Skrýt logo na přístrojovce",
    "Reinstall patch": "Znovu použít opravu",
    "Display": "Zobrazení",
@@ -331,7 +335,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Ponechat mapu na HUD přes vyskakovací okna BMW",
-   "Phone maps": "Mapy z telefonu",
    "Warnings take over": "Varování mají přednost",
    "Song name": "Název skladby",
    "Road": "Silnice",
@@ -352,7 +355,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Stejný pohled Apple Maps na obou displejích",
    "(from next connection)": "(od dalšího připojení)",
    "Turned off: CarPlay kept disconnecting": "Vypnuto: CarPlay se stále odpojoval",
-   "App": "Aplikace"
+   "App": "Aplikace",
+   "Instrument cluster not connected": "Přístrojový štít není připojen",
+   "Restart instrument cluster": "Restartovat přístrojový štít",
+   "Only when parked": "Jen při zaparkování"
   }
  },
  {
@@ -472,6 +478,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "OLIE",
    "COOLANT": "KØLEV.",
+   "GEAR": "GEAR",
    "Hide logo on the cluster": "Skjul logo i instrumentbrættet",
    "Reinstall patch": "Geninstaller patch",
    "Display": "Visning",
@@ -508,7 +515,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Behold kort i HUD over BMW's pop-ups",
-   "Phone maps": "Telefonens kort",
    "Warnings take over": "Advarsler tager over",
    "Song name": "Sangtitel",
    "Road": "Vej",
@@ -529,7 +535,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Samme Apple Maps-visning på begge skærme",
    "(from next connection)": "(ved ny forbindelse)",
    "Turned off: CarPlay kept disconnecting": "Slået fra: CarPlay blev ved med at afbryde",
-   "App": "App"
+   "App": "App",
+   "Instrument cluster not connected": "Instrumentpanelet er ikke tilsluttet",
+   "Restart instrument cluster": "Genstart instrumentpanelet",
+   "Only when parked": "Kun når bilen er parkeret"
   }
  },
  {
@@ -649,6 +658,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "ÖL",
    "COOLANT": "KÜHLM.",
+   "GEAR": "GANG",
    "Hide logo on the cluster": "Logo im Kombi ausblenden",
    "Reinstall patch": "Patch neu installieren",
    "Display": "Anzeige",
@@ -685,7 +695,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Karte im HUD vor BMW-Pop-ups behalten",
-   "Phone maps": "Handy-Karten",
    "Warnings take over": "Warnungen haben Vorrang",
    "Song name": "Songtitel",
    "Road": "Straße",
@@ -706,7 +715,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Apple Maps auf beiden Displays gleich",
    "(from next connection)": "(ab nächster Verbindung)",
    "Turned off: CarPlay kept disconnecting": "Ausgeschaltet: CarPlay trennte sich immer wieder",
-   "App": "App"
+   "App": "App",
+   "Instrument cluster not connected": "Kombiinstrument nicht verbunden",
+   "Restart instrument cluster": "Kombiinstrument neu starten",
+   "Only when parked": "Nur im Parkzustand"
   }
  },
  {
@@ -826,6 +838,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "ΛΑΔΙ",
    "COOLANT": "ΨΥΚΤ.",
+   "GEAR": "ΤΑΧ.",
    "Hide logo on the cluster": "Απόκρυψη λογότυπου στον πίνακα οργάνων",
    "Reinstall patch": "Επανεγκατάσταση διόρθωσης",
    "Display": "Οθόνη",
@@ -862,7 +875,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Διατήρηση χάρτη στο HUD πάνω από τα αναδυόμενα της BMW",
-   "Phone maps": "Χάρτες τηλεφώνου",
    "Warnings take over": "Οι προειδοποιήσεις έχουν προτεραιότητα",
    "Song name": "Τίτλος τραγουδιού",
    "Road": "Δρόμος",
@@ -883,7 +895,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Ίδια προβολή Apple Maps στις δύο οθόνες",
    "(from next connection)": "(στην επόμενη σύνδεση)",
    "Turned off: CarPlay kept disconnecting": "Απενεργοποιήθηκε: το CarPlay αποσυνδεόταν συνεχώς",
-   "App": "Εφαρμογή"
+   "App": "Εφαρμογή",
+   "Instrument cluster not connected": "Ο πίνακας οργάνων δεν είναι συνδεδεμένος",
+   "Restart instrument cluster": "Επανεκκίνηση πίνακα οργάνων",
+   "Only when parked": "Μόνο σε στάθμευση"
   }
  },
  {
@@ -1003,6 +1018,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "ACEITE",
    "COOLANT": "REFRIG.",
+   "GEAR": "MARCHA",
    "Hide logo on the cluster": "Ocultar el logo en el tablero",
    "Reinstall patch": "Reinstalar parche",
    "Display": "Pantalla",
@@ -1039,7 +1055,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Mantener mapa en el HUD sobre ventanas emergentes de BMW",
-   "Phone maps": "Mapas del teléfono",
    "Warnings take over": "Las alertas tienen prioridad",
    "Song name": "Nombre de la canción",
    "Road": "Camino",
@@ -1060,7 +1075,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Apple Maps igual en ambas pantallas",
    "(from next connection)": "(desde la próxima conexión)",
    "Turned off: CarPlay kept disconnecting": "Desactivado: CarPlay se desconectaba una y otra vez",
-   "App": "App"
+   "App": "App",
+   "Instrument cluster not connected": "Tablero no conectado",
+   "Restart instrument cluster": "Reiniciar tablero",
+   "Only when parked": "Solo estacionado"
   }
  },
  {
@@ -1180,6 +1198,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "ACEITE",
    "COOLANT": "REFRIG.",
+   "GEAR": "MARCHA",
    "Hide logo on the cluster": "Ocultar el logo en el cuadro",
    "Reinstall patch": "Reinstalar parche",
    "Display": "Pantalla",
@@ -1216,7 +1235,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Mantener mapa en el HUD sobre ventanas emergentes de BMW",
-   "Phone maps": "Mapas del móvil",
    "Warnings take over": "Los avisos tienen prioridad",
    "Song name": "Nombre de la canción",
    "Road": "Carretera",
@@ -1237,7 +1255,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Apple Maps igual en ambas pantallas",
    "(from next connection)": "(desde la próxima conexión)",
    "Turned off: CarPlay kept disconnecting": "Desactivado: CarPlay se desconectaba una y otra vez",
-   "App": "App"
+   "App": "App",
+   "Instrument cluster not connected": "Cuadro de instrumentos no conectado",
+   "Restart instrument cluster": "Reiniciar cuadro de instrumentos",
+   "Only when parked": "Solo aparcado"
   }
  },
  {
@@ -1357,6 +1378,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "ÖLJY",
    "COOLANT": "JÄÄHD.",
+   "GEAR": "VAIHDE",
    "Hide logo on the cluster": "Piilota logo mittaristosta",
    "Reinstall patch": "Asenna korjaus uudelleen",
    "Display": "Näyttö",
@@ -1393,7 +1415,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Pidä HUD-kartta BMW:n ponnahdusikkunoiden päällä",
-   "Phone maps": "Puhelimen kartat",
    "Warnings take over": "Varoitukset ensin",
    "Song name": "Kappaleen nimi",
    "Road": "Tie",
@@ -1414,7 +1435,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Apple Maps samana molemmilla näytöillä",
    "(from next connection)": "(seuraavasta yhteydestä)",
    "Turned off: CarPlay kept disconnecting": "Poistettu käytöstä: CarPlay katkesi jatkuvasti",
-   "App": "Sovellus"
+   "App": "Sovellus",
+   "Instrument cluster not connected": "Mittaristo ei ole yhteydessä",
+   "Restart instrument cluster": "Käynnistä mittaristo uudelleen",
+   "Only when parked": "Vain pysäköitynä"
   }
  },
  {
@@ -1534,6 +1558,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "HUILE",
    "COOLANT": "REFROID.",
+   "GEAR": "RAPPORT",
    "Hide logo on the cluster": "Masquer le logo au tableau de bord",
    "Reinstall patch": "Réinstaller le correctif",
    "Display": "Affichage",
@@ -1570,7 +1595,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Garder la carte sur le HUD devant les fenêtres contextuelles BMW",
-   "Phone maps": "Cartes du téléphone",
    "Warnings take over": "Les alertes passent en premier",
    "Song name": "Titre de la chanson",
    "Road": "Route",
@@ -1591,7 +1615,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Même vue Apple Maps sur chaque écran",
    "(from next connection)": "(à la prochaine connexion)",
    "Turned off: CarPlay kept disconnecting": "Désactivé : CarPlay se déconnectait sans cesse",
-   "App": "Appli"
+   "App": "Appli",
+   "Instrument cluster not connected": "Combiné d’instruments non connecté",
+   "Restart instrument cluster": "Redémarrer le combiné d’instruments",
+   "Only when parked": "Seulement stationné"
   }
  },
  {
@@ -1711,6 +1738,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "HUILE",
    "COOLANT": "REFROID.",
+   "GEAR": "RAPPORT",
    "Hide logo on the cluster": "Masquer le logo au combiné",
    "Reinstall patch": "Réinstaller le correctif",
    "Display": "Affichage",
@@ -1747,7 +1775,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Garder la carte sur le HUD devant les pop-up BMW",
-   "Phone maps": "Cartes du téléphone",
    "Warnings take over": "Les alertes passent en premier",
    "Song name": "Titre du morceau",
    "Road": "Route",
@@ -1768,7 +1795,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Même vue Apple Maps sur chaque écran",
    "(from next connection)": "(à la prochaine connexion)",
    "Turned off: CarPlay kept disconnecting": "Désactivé : CarPlay se déconnectait sans cesse",
-   "App": "Appli"
+   "App": "Appli",
+   "Instrument cluster not connected": "Combiné d’instruments non connecté",
+   "Restart instrument cluster": "Redémarrer le combiné d’instruments",
+   "Only when parked": "Uniquement en stationnement"
   }
  },
  {
@@ -1888,6 +1918,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "שמן",
    "COOLANT": "קירור",
+   "GEAR": "הילוך",
    "Hide logo on the cluster": "הסתרת הלוגו בלוח המחוונים",
    "Reinstall patch": "התקנה מחדש של התיקון",
    "Display": "תצוגה",
@@ -1924,7 +1955,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "השארת המפה ב-HUD מעל החלונות הקופצים של BMW",
-   "Phone maps": "מפות הטלפון",
    "Warnings take over": "אזהרות קודמות",
    "Song name": "שם השיר",
    "Road": "כביש",
@@ -1945,7 +1975,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "אותה תצוגת Apple Maps בשני המסכים",
    "(from next connection)": "(מהחיבור הבא)",
    "Turned off: CarPlay kept disconnecting": "כובה: CarPlay התנתק שוב ושוב",
-   "App": "אפליקציה"
+   "App": "אפליקציה",
+   "Instrument cluster not connected": "לוח המחוונים אינו מחובר",
+   "Restart instrument cluster": "הפעלה מחדש של לוח המחוונים",
+   "Only when parked": "רק בחניה"
   }
  },
  {
@@ -2065,6 +2098,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "OLAJ",
    "COOLANT": "HŰTŐF.",
+   "GEAR": "FOKOZAT",
    "Hide logo on the cluster": "Logó elrejtése a műszerfalon",
    "Reinstall patch": "Javítás újratelepítése",
    "Display": "Kijelző",
@@ -2101,7 +2135,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Térkép megtartása a HUD-on a BMW felugró ablakai felett",
-   "Phone maps": "Telefonos térképek",
    "Warnings take over": "A figyelmeztetések elsőbbséget kapnak",
    "Song name": "Dal címe",
    "Road": "Út",
@@ -2122,7 +2155,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Azonos Apple Maps-nézet a két kijelzőn",
    "(from next connection)": "(következő csatlakozáskor)",
    "Turned off: CarPlay kept disconnecting": "Kikapcsolva: a CarPlay folyamatosan bontotta a kapcsolatot",
-   "App": "App"
+   "App": "App",
+   "Instrument cluster not connected": "A műszerfal nincs csatlakoztatva",
+   "Restart instrument cluster": "Műszerfal újraindítása",
+   "Only when parked": "Csak parkolva"
   }
  },
  {
@@ -2242,6 +2278,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "OLI",
    "COOLANT": "PENDINGIN",
+   "GEAR": "GIGI",
    "Hide logo on the cluster": "Sembunyikan logo di klaster",
    "Reinstall patch": "Pasang ulang patch",
    "Display": "Tampilan",
@@ -2278,7 +2315,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Pertahankan peta di HUD di atas pop-up BMW",
-   "Phone maps": "Peta ponsel",
    "Warnings take over": "Peringatan diutamakan",
    "Song name": "Judul lagu",
    "Road": "Jalan",
@@ -2299,7 +2335,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Tampilan Apple Maps sama di kedua layar",
    "(from next connection)": "(mulai koneksi baru)",
    "Turned off: CarPlay kept disconnecting": "Dimatikan: CarPlay terus terputus",
-   "App": "Aplikasi"
+   "App": "Aplikasi",
+   "Instrument cluster not connected": "Panel instrumen tidak terhubung",
+   "Restart instrument cluster": "Mulai ulang panel instrumen",
+   "Only when parked": "Hanya saat parkir"
   }
  },
  {
@@ -2419,6 +2458,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "OLIO",
    "COOLANT": "REFRIG.",
+   "GEAR": "MARCIA",
    "Hide logo on the cluster": "Nascondi il logo nel quadro",
    "Reinstall patch": "Reinstalla la patch",
    "Display": "Display",
@@ -2455,7 +2495,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Mantieni la mappa sull'HUD sopra i pop-up BMW",
-   "Phone maps": "Mappe del telefono",
    "Warnings take over": "Gli avvisi hanno la precedenza",
    "Song name": "Titolo del brano",
    "Road": "Strada",
@@ -2476,7 +2515,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Apple Maps uguale sui due schermi",
    "(from next connection)": "(dalla prossima connessione)",
    "Turned off: CarPlay kept disconnecting": "Disattivato: CarPlay continuava a disconnettersi",
-   "App": "App"
+   "App": "App",
+   "Instrument cluster not connected": "Quadro strumenti non collegato",
+   "Restart instrument cluster": "Riavvia quadro strumenti",
+   "Only when parked": "Solo da parcheggiati"
   }
  },
  {
@@ -2596,6 +2638,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "油温",
    "COOLANT": "水温",
+   "GEAR": "ギア",
    "Hide logo on the cluster": "メーターのロゴを隠す",
    "Reinstall patch": "パッチを再適用",
    "Display": "表示",
@@ -2632,7 +2675,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "HUDの地図をBMWのポップアップより優先",
-   "Phone maps": "スマホの地図",
    "Warnings take over": "警告を優先表示",
    "Song name": "曲名",
    "Road": "道路",
@@ -2653,7 +2695,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "両方の画面で同じApple Maps表示",
    "(from next connection)": "（次回接続から）",
    "Turned off: CarPlay kept disconnecting": "オフ：CarPlayの切断が続きました",
-   "App": "アプリ"
+   "App": "アプリ",
+   "Instrument cluster not connected": "メーターが接続されていません",
+   "Restart instrument cluster": "メーターを再起動",
+   "Only when parked": "駐車中のみ"
   }
  },
  {
@@ -2773,6 +2818,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "오일",
    "COOLANT": "냉각수",
+   "GEAR": "기어",
    "Hide logo on the cluster": "클러스터의 로고 숨기기",
    "Reinstall patch": "패치 다시 적용",
    "Display": "표시",
@@ -2809,7 +2855,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "BMW 팝업 위에 HUD 지도 유지",
-   "Phone maps": "휴대폰 지도",
    "Warnings take over": "경고 우선 표시",
    "Song name": "노래 제목",
    "Road": "도로",
@@ -2830,7 +2875,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "두 화면에 같은 Apple Maps 보기",
    "(from next connection)": "(다음 연결부터)",
    "Turned off: CarPlay kept disconnecting": "꺼짐: CarPlay 연결이 계속 끊김",
-   "App": "앱"
+   "App": "앱",
+   "Instrument cluster not connected": "계기판 연결 안 됨",
+   "Restart instrument cluster": "계기판 재시작",
+   "Only when parked": "주차 중에만"
   }
  },
  {
@@ -2950,6 +2998,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "OLJE",
    "COOLANT": "KJØLEV.",
+   "GEAR": "GIR",
    "Hide logo on the cluster": "Skjul logo i instrumentpanelet",
    "Reinstall patch": "Installer patch på nytt",
    "Display": "Visning",
@@ -2986,7 +3035,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Behold kart i HUD over BMWs popup-vinduer",
-   "Phone maps": "Telefonens kart",
    "Warnings take over": "Advarsler tar over",
    "Song name": "Sangtittel",
    "Road": "Vei",
@@ -3007,7 +3055,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Samme Apple Maps-visning på begge skjermer",
    "(from next connection)": "(ved ny tilkobling)",
    "Turned off: CarPlay kept disconnecting": "Slått av: CarPlay koblet fra gang på gang",
-   "App": "App"
+   "App": "App",
+   "Instrument cluster not connected": "Instrumentpanelet er ikke tilkoblet",
+   "Restart instrument cluster": "Start instrumentpanelet på nytt",
+   "Only when parked": "Bare når bilen er parkert"
   }
  },
  {
@@ -3129,6 +3180,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "OLIE",
    "COOLANT": "KOELV.",
+   "GEAR": "VERSN.",
    "Hide logo on the cluster": "Logo in het instrumentenpaneel verbergen",
    "Reinstall patch": "Patch opnieuw installeren",
    "Display": "Weergave",
@@ -3165,7 +3217,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Kaart in HUD boven BMW-pop-ups houden",
-   "Phone maps": "Kaarten van de telefoon",
    "Warnings take over": "Waarschuwingen gaan voor",
    "Song name": "Titel van nummer",
    "Road": "Weg",
@@ -3186,7 +3237,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Apple Maps op beide schermen gelijk",
    "(from next connection)": "(vanaf volgende verbinding)",
    "Turned off: CarPlay kept disconnecting": "Uitgeschakeld: CarPlay bleef de verbinding verbreken",
-   "App": "App"
+   "App": "App",
+   "Instrument cluster not connected": "Instrumentenpaneel niet verbonden",
+   "Restart instrument cluster": "Instrumentenpaneel herstarten",
+   "Only when parked": "Alleen geparkeerd"
   }
  },
  {
@@ -3306,6 +3360,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "OLEJ",
    "COOLANT": "PŁYN",
+   "GEAR": "BIEG",
    "Hide logo on the cluster": "Ukryj logo na zegarach",
    "Reinstall patch": "Zainstaluj poprawkę ponownie",
    "Display": "Wyświetlanie",
@@ -3342,7 +3397,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Zachowaj mapę na HUD nad wyskakującymi oknami BMW",
-   "Phone maps": "Mapy z telefonu",
    "Warnings take over": "Ostrzeżenia mają pierwszeństwo",
    "Song name": "Tytuł utworu",
    "Road": "Droga",
@@ -3363,7 +3417,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Ten sam widok Apple Maps na ekranach",
    "(from next connection)": "(od nowego połączenia)",
    "Turned off: CarPlay kept disconnecting": "Wyłączono: CarPlay ciągle się rozłączał",
-   "App": "Aplikacja"
+   "App": "Aplikacja",
+   "Instrument cluster not connected": "Zegary nie są połączone",
+   "Restart instrument cluster": "Uruchom ponownie zegary",
+   "Only when parked": "Tylko na postoju"
   }
  },
  {
@@ -3483,6 +3540,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "ÓLEO",
    "COOLANT": "ARREF.",
+   "GEAR": "MARCHA",
    "Hide logo on the cluster": "Ocultar o logo no painel",
    "Reinstall patch": "Reinstalar patch",
    "Display": "Exibição",
@@ -3519,7 +3577,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Manter mapa no HUD sobre pop-ups da BMW",
-   "Phone maps": "Mapas do celular",
    "Warnings take over": "Alertas têm prioridade",
    "Song name": "Nome da música",
    "Road": "Estrada",
@@ -3540,7 +3597,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Apple Maps igual nas duas telas",
    "(from next connection)": "(a partir da próxima conexão)",
    "Turned off: CarPlay kept disconnecting": "Desativado: o CarPlay desconectava sem parar",
-   "App": "App"
+   "App": "App",
+   "Instrument cluster not connected": "Painel de instrumentos não conectado",
+   "Restart instrument cluster": "Reiniciar painel de instrumentos",
+   "Only when parked": "Somente estacionado"
   }
  },
  {
@@ -3660,6 +3720,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "ÓLEO",
    "COOLANT": "REFRIG.",
+   "GEAR": "MUDANÇA",
    "Hide logo on the cluster": "Ocultar o logótipo no quadrante",
    "Reinstall patch": "Reinstalar correção",
    "Display": "Visualização",
@@ -3696,7 +3757,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Manter mapa no HUD sobre pop-ups BMW",
-   "Phone maps": "Mapas do telemóvel",
    "Warnings take over": "Avisos têm prioridade",
    "Song name": "Nome da música",
    "Road": "Estrada",
@@ -3717,7 +3777,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Apple Maps igual nos dois ecrãs",
    "(from next connection)": "(a partir da próxima ligação)",
    "Turned off: CarPlay kept disconnecting": "Desativado: o CarPlay desligava-se continuamente",
-   "App": "App"
+   "App": "App",
+   "Instrument cluster not connected": "Painel de instrumentos não ligado",
+   "Restart instrument cluster": "Reiniciar painel de instrumentos",
+   "Only when parked": "Apenas estacionado"
   }
  },
  {
@@ -3837,6 +3900,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "ULEI",
    "COOLANT": "RĂCIRE",
+   "GEAR": "TREAPTĂ",
    "Hide logo on the cluster": "Ascunde logoul pe bord",
    "Reinstall patch": "Reinstalare patch",
    "Display": "Afișaj",
@@ -3873,7 +3937,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Păstrare hartă pe HUD peste ferestrele pop-up BMW",
-   "Phone maps": "Hărți din telefon",
    "Warnings take over": "Avertizările au prioritate",
    "Song name": "Titlul melodiei",
    "Road": "Drum",
@@ -3894,7 +3957,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Apple Maps la fel pe ambele ecrane",
    "(from next connection)": "(de la următoarea conectare)",
    "Turned off: CarPlay kept disconnecting": "Dezactivat: CarPlay se deconecta continuu",
-   "App": "Aplicație"
+   "App": "Aplicație",
+   "Instrument cluster not connected": "Bordul nu este conectat",
+   "Restart instrument cluster": "Repornire bord",
+   "Only when parked": "Doar în parcare"
   }
  },
  {
@@ -4014,6 +4080,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "МАСЛО",
    "COOLANT": "ОЖ",
+   "GEAR": "ПЕРЕД.",
    "Hide logo on the cluster": "Скрыть логотип на приборной панели",
    "Reinstall patch": "Переустановить патч",
    "Display": "Дисплей",
@@ -4050,7 +4117,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Оставлять карту на HUD поверх всплывающих окон BMW",
-   "Phone maps": "Карты телефона",
    "Warnings take over": "Предупреждения в приоритете",
    "Song name": "Название песни",
    "Road": "Дорога",
@@ -4071,7 +4137,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Один вид Apple Maps на обоих экранах",
    "(from next connection)": "(с нового подключения)",
    "Turned off: CarPlay kept disconnecting": "Отключено: CarPlay постоянно отключался",
-   "App": "Прил."
+   "App": "Прил.",
+   "Instrument cluster not connected": "Приборная панель не подключена",
+   "Restart instrument cluster": "Перезапустить приборную панель",
+   "Only when parked": "Только на парковке"
   }
  },
  {
@@ -4191,6 +4260,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "OLEJ",
    "COOLANT": "CHLAD.",
+   "GEAR": "STUPEŇ",
    "Hide logo on the cluster": "Skryť logo na prístrojovke",
    "Reinstall patch": "Znova použiť opravu",
    "Display": "Zobrazenie",
@@ -4227,7 +4297,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Ponechať mapu na HUD nad kontextovými oknami BMW",
-   "Phone maps": "Mapy z telefónu",
    "Warnings take over": "Varovania majú prednosť",
    "Song name": "Názov skladby",
    "Road": "Cesta",
@@ -4248,7 +4317,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Rovnaké Apple Maps na oboch displejoch",
    "(from next connection)": "(od ďalšieho pripojenia)",
    "Turned off: CarPlay kept disconnecting": "Vypnuté: CarPlay sa stále odpájal",
-   "App": "Aplikácia"
+   "App": "Aplikácia",
+   "Instrument cluster not connected": "Prístrojovka nie je pripojená",
+   "Restart instrument cluster": "Reštartovať prístrojovku",
+   "Only when parked": "Len pri zaparkovaní"
   }
  },
  {
@@ -4368,6 +4440,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "OLJE",
    "COOLANT": "HLAD.",
+   "GEAR": "PRESTAVA",
    "Hide logo on the cluster": "Skrij logotip na merilniku",
    "Reinstall patch": "Znova uveljavi popravek",
    "Display": "Prikaz",
@@ -4404,7 +4477,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Ohrani zemljevid na HUD nad pojavnimi okni BMW",
-   "Phone maps": "Zemljevidi telefona",
    "Warnings take over": "Opozorila imajo prednost",
    "Song name": "Naslov skladbe",
    "Road": "Cesta",
@@ -4425,7 +4497,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Enak prikaz Apple Maps na obeh zaslonih",
    "(from next connection)": "(od naslednje povezave)",
    "Turned off: CarPlay kept disconnecting": "Izklopljeno: CarPlay se je vedno znova prekinjal",
-   "App": "Aplikacija"
+   "App": "Aplikacija",
+   "Instrument cluster not connected": "Armatura ni povezana",
+   "Restart instrument cluster": "Znova zaženi armaturo",
+   "Only when parked": "Samo ko je parkirano"
   }
  },
  {
@@ -4545,6 +4620,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "OLJA",
    "COOLANT": "KYLV.",
+   "GEAR": "VÄXEL",
    "Hide logo on the cluster": "Dölj logotypen i instrumentpanelen",
    "Reinstall patch": "Installera om patch",
    "Display": "Visning",
@@ -4581,7 +4657,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Behåll karta i HUD över BMW:s popup-fönster",
-   "Phone maps": "Telefonens kartor",
    "Warnings take over": "Varningar tar över",
    "Song name": "Låttitel",
    "Road": "Väg",
@@ -4602,7 +4677,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Samma Apple Maps-vy på båda skärmarna",
    "(from next connection)": "(från nästa anslutning)",
    "Turned off: CarPlay kept disconnecting": "Avstängd: CarPlay kopplades från gång på gång",
-   "App": "App"
+   "App": "App",
+   "Instrument cluster not connected": "Kombiinstrumentet är inte anslutet",
+   "Restart instrument cluster": "Starta om kombiinstrumentet",
+   "Only when parked": "Endast parkerad"
   }
  },
  {
@@ -4722,6 +4800,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "น้ำมัน",
    "COOLANT": "น้ำหล่อเย็น",
+   "GEAR": "เกียร์",
    "Hide logo on the cluster": "ซ่อนโลโก้บนหน้าปัด",
    "Reinstall patch": "ติดตั้งแพตช์ใหม่",
    "Display": "การแสดงผล",
@@ -4758,7 +4837,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "คงแผนที่บน HUD ไว้เหนือป๊อปอัปของ BMW",
-   "Phone maps": "แผนที่โทรศัพท์",
    "Warnings take over": "แสดงคำเตือนก่อน",
    "Song name": "ชื่อเพลง",
    "Road": "ถนน",
@@ -4779,7 +4857,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "มุมมอง Apple Maps เดียวกันทั้งสองหน้าจอ",
    "(from next connection)": "(ตั้งแต่การเชื่อมต่อครั้งถัดไป)",
    "Turned off: CarPlay kept disconnecting": "ปิดแล้ว: CarPlay ตัดการเชื่อมต่อซ้ำ ๆ",
-   "App": "แอป"
+   "App": "แอป",
+   "Instrument cluster not connected": "หน้าปัดไม่ได้เชื่อมต่อ",
+   "Restart instrument cluster": "รีสตาร์ทหน้าปัด",
+   "Only when parked": "เฉพาะขณะจอด"
   }
  },
  {
@@ -4899,6 +4980,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "YAĞ",
    "COOLANT": "SOĞUTMA",
+   "GEAR": "VİTES",
    "Hide logo on the cluster": "Göstergedeki logoyu gizle",
    "Reinstall patch": "Yamayı yeniden yükle",
    "Display": "Ekran",
@@ -4935,7 +5017,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "HUD haritasını BMW açılır pencerelerinin üstünde tut",
-   "Phone maps": "Telefon haritaları",
    "Warnings take over": "Uyarılar öne çıkar",
    "Song name": "Şarkı adı",
    "Road": "Yol",
@@ -4956,7 +5037,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "İki ekranda aynı Apple Maps görünümü",
    "(from next connection)": "(sonraki bağlantıda)",
    "Turned off: CarPlay kept disconnecting": "Kapatıldı: CarPlay sürekli bağlantıyı kesti",
-   "App": "Uygulama"
+   "App": "Uygulama",
+   "Instrument cluster not connected": "Gösterge paneli bağlı değil",
+   "Restart instrument cluster": "Gösterge panelini yeniden başlat",
+   "Only when parked": "Yalnızca park halinde"
   }
  },
  {
@@ -5076,6 +5160,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "ОЛИВА",
    "COOLANT": "ОР",
+   "GEAR": "ПЕРЕД.",
    "Hide logo on the cluster": "Приховати логотип на панелі приладів",
    "Reinstall patch": "Перевстановити патч",
    "Display": "Дисплей",
@@ -5112,7 +5197,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Залишати карту на HUD поверх спливних вікон BMW",
-   "Phone maps": "Карти телефону",
    "Warnings take over": "Попередження в пріоритеті",
    "Song name": "Назва пісні",
    "Road": "Дорога",
@@ -5133,7 +5217,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Apple Maps однаково на обох екранах",
    "(from next connection)": "(з нового підключення)",
    "Turned off: CarPlay kept disconnecting": "Вимкнено: CarPlay постійно відключався",
-   "App": "Дод."
+   "App": "Дод.",
+   "Instrument cluster not connected": "Панель приладів не підключена",
+   "Restart instrument cluster": "Перезапустити панель приладів",
+   "Only when parked": "Лише на стоянці"
   }
  },
  {
@@ -5253,6 +5340,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "DẦU",
    "COOLANT": "LÀM MÁT",
+   "GEAR": "SỐ",
    "Hide logo on the cluster": "Ẩn logo trên đồng hồ",
    "Reinstall patch": "Cài lại bản vá",
    "Display": "Hiển thị",
@@ -5289,7 +5377,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "Giữ bản đồ trên HUD phía trên cửa sổ bật lên của BMW",
-   "Phone maps": "Bản đồ điện thoại",
    "Warnings take over": "Ưu tiên cảnh báo",
    "Song name": "Tên bài hát",
    "Road": "Đường",
@@ -5310,7 +5397,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "Apple Maps giống nhau trên hai màn hình",
    "(from next connection)": "(từ lần kết nối sau)",
    "Turned off: CarPlay kept disconnecting": "Đã tắt: CarPlay liên tục ngắt kết nối",
-   "App": "Ứng dụng"
+   "App": "Ứng dụng",
+   "Instrument cluster not connected": "Bảng đồng hồ chưa kết nối",
+   "Restart instrument cluster": "Khởi động lại bảng đồng hồ",
+   "Only when parked": "Chỉ khi đỗ xe"
   }
  },
  {
@@ -5432,6 +5522,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "机油",
    "COOLANT": "冷却液",
+   "GEAR": "挡位",
    "Hide logo on the cluster": "隐藏仪表上的标志",
    "Reinstall patch": "重新应用补丁",
    "Display": "显示",
@@ -5468,7 +5559,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "HUD 地图保持在 BMW 弹窗之上",
-   "Phone maps": "手机地图",
    "Warnings take over": "警告优先显示",
    "Song name": "歌曲名称",
    "Road": "道路",
@@ -5489,7 +5579,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "两块屏幕显示相同 Apple Maps 视图",
    "(from next connection)": "（下次连接起）",
    "Turned off: CarPlay kept disconnecting": "已关闭：CarPlay 反复断开连接",
-   "App": "应用"
+   "App": "应用",
+   "Instrument cluster not connected": "仪表盘未连接",
+   "Restart instrument cluster": "重启仪表盘",
+   "Only when parked": "仅限驻车时"
   }
  },
  {
@@ -5611,6 +5704,7 @@ module.exports = [
    "EV": "EV",
    "OIL": "機油",
    "COOLANT": "冷卻液",
+   "GEAR": "檔位",
    "Hide logo on the cluster": "隱藏儀表上的標誌",
    "Reinstall patch": "重新套用修補",
    "Display": "顯示",
@@ -5647,7 +5741,6 @@ module.exports = [
    "Real speed": "Real speed",
    "Real speed on cluster": "Real speed on cluster",
    "Keep HUD map over BMW's pop-ups": "HUD 地圖保持在 BMW 彈出視窗之上",
-   "Phone maps": "手機地圖",
    "Warnings take over": "警告優先顯示",
    "Song name": "歌曲名稱",
    "Road": "道路",
@@ -5668,7 +5761,10 @@ module.exports = [
    "Same Apple Maps view on both screens": "兩個螢幕顯示相同 Apple Maps 檢視",
    "(from next connection)": "（下次連線起）",
    "Turned off: CarPlay kept disconnecting": "已關閉：CarPlay 反覆中斷連線",
-   "App": "App"
+   "App": "App",
+   "Instrument cluster not connected": "儀表板未連接",
+   "Restart instrument cluster": "重新啟動儀表板",
+   "Only when parked": "僅限駐車時"
   }
  }
 ];

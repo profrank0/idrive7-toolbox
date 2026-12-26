@@ -1,14 +1,14 @@
 {
   "id": "waze-on-cluster",
   "kind": "tool",
-  "version": "0.18.5",
+  "version": "0.21.3",
   "title": "Waze on cluster",
   "description": "Shows the CarPlay or Android Auto map on the instrument cluster: a root helper applies the reversible carplay and aapd patches where each is supported, and the capture, running from boot, decodes the map's H.264 and draws it through the cluster renderer whenever the stream flows",
   "files": [
     {
       "path": "waze-on-cluster",
       "mode": "0755",
-      "sha256": "049625a145aba16d6d0d1d02926aecf95a58509169107190c374ba5b25e09e2a",
+      "sha256": "97a408c51b5e5fc54f7f749f110354f136b5cbe80e32fcc11fcbf40407e488a8",
       "from": "files/waze-on-cluster"
     },
     {
@@ -20,13 +20,13 @@
     {
       "path": "woc-recovery",
       "mode": "0755",
-      "sha256": "0d556af166fbb10a9cb6bdde301f315d646202a20d96fba2398e00426dd933a3",
+      "sha256": "3102b6a1d3bc0140b15c744e89bc40f9b64b88a1838131bb12a1457a5734f561",
       "from": "files/woc-recovery"
     },
     {
       "path": "woc-journal",
       "mode": "0755",
-      "sha256": "5fcf61e4b89214a8547917c25fd24fc2b9bdc41de5c8ca8924416d209f566e1e",
+      "sha256": "bd42757844b377ae4859e54838bb8b96d59ca4f0bea6be793c00cff4e8172d76",
       "from": "files/woc-journal"
     },
     {
@@ -38,7 +38,7 @@
     {
       "path": "waze-on-cluster.conf",
       "mode": "0644",
-      "sha256": "bb8ec9811e8c8f5fde714f0039c3e5a533ab9ca26d727fa1212bbe3c76903c66",
+      "sha256": "69592aaa0c2a358093a916166361bf05d0ca23b6f5900d4d84c1a2021d0718a2",
       "from": "files/waze-on-cluster.conf"
     },
     {
@@ -50,31 +50,37 @@
     {
       "path": "carplay_patch.js",
       "mode": "0644",
-      "sha256": "bfd23049a58df8ea4908ad1b0b6cc5fd13f38f8b5c0368f7722dd1733cbc6ab4",
+      "sha256": "132d1af6386c4c3577c18c0943e2a8342ff4f5c3f53d2401ce97f3656faa9a94",
       "from": "files/carplay_patch.js"
+    },
+    {
+      "path": "elf.js",
+      "mode": "0644",
+      "sha256": "108769376e8cee0823a2127ceb05ae765ef97ed149493c16aa55bd1cdd012ad8",
+      "from": "files/elf.js"
     },
     {
       "path": "carplay_locate.js",
       "mode": "0644",
-      "sha256": "1d19d604ef16b3a31b4e5429d61162f94f0f357b61a626b57c32671a882559de",
+      "sha256": "780aa3207adf1de776cda7f5b21c2c6800e366415facdb52ab2e1b770f8e6121",
       "from": "files/carplay_locate.js"
     },
     {
       "path": "cinemo_view_locate.js",
       "mode": "0644",
-      "sha256": "a2c34702c11032ee6b3e6cc54cde9378bf73cdef62d1f4b53cda19d00cb9d655",
+      "sha256": "20b3b39f88661d2757964685257736b177b2168afeb11a9c6168b9f617705143",
       "from": "files/cinemo_view_locate.js"
     },
     {
       "path": "cinemo_layouts_locate.js",
       "mode": "0644",
-      "sha256": "3dc0deea30a569a6e519a91c37a87d0d6982ec49e1bb79d1e1f915333b3900d2",
+      "sha256": "9b90b3b06f67082cf2b94df189ac07eb9b1fb53dccd82d8d0f985c234c0eeb90",
       "from": "files/cinemo_layouts_locate.js"
     },
     {
       "path": "cinemo_aa_layouts_locate.js",
       "mode": "0644",
-      "sha256": "31683deb5b10f95e3b7f58575c59e087e0664778d3a8adc04833368dcde5968c",
+      "sha256": "32c9ab0667ac44eed17b3aa02bbf429b6c9ad114c4c43c26c240142d3faf69ea",
       "from": "files/cinemo_aa_layouts_locate.js"
     },
     {
@@ -86,13 +92,13 @@
     {
       "path": "aapd_patch.js",
       "mode": "0644",
-      "sha256": "8583facf70eeb00aa02d0569c8708c8d935bd8134627a533ce3b7ed872150c0f",
+      "sha256": "f066ed89092575cacc6cc7c04dba792a7b4b18605515aa78c0840b249328d3c4",
       "from": "files/aapd_patch.js"
     },
     {
       "path": "aapd_locate.js",
       "mode": "0644",
-      "sha256": "45244201fc4bb35f69f3e50759c999b4f2e4a5e2cebeecbe6ac31102af02bdf3",
+      "sha256": "5b8cd7a9839d46250e0bc8a45a7d18a79c315590c7fb5864c05522c4a3c97dfc",
       "from": "files/aapd_locate.js"
     },
     {
@@ -104,7 +110,7 @@
     {
       "path": "aapd_conf.js",
       "mode": "0644",
-      "sha256": "ab2f14172bd5d44a9d6f54895c2cc0a63046406ed1ede1d5e9df3dbca5ca9a18",
+      "sha256": "5e248d44043f46cc8d79f81bac4ae48d3581f5f6e8dbaae8b97a8783bbbbb3c2",
       "from": "files/aapd_conf.js"
     },
     {
@@ -116,25 +122,25 @@
     {
       "path": "patchd.js",
       "mode": "0644",
-      "sha256": "00fcc7b9e409fa4d37a3e4761564edec5863d4e74fb9312d382bddc76c513387",
+      "sha256": "51c4e16fbe9f5c2830362beed92c7510981272767de05540830320b815021b2d",
       "from": "files/patchd.js"
     },
     {
       "path": "recovery.js",
       "mode": "0644",
-      "sha256": "3757d05b93c432dab6ae9715febe6b95d0aad14dcd3b68f1247b430e56c7f438",
+      "sha256": "39ec596e9673bc8f9d0fd3656d7c5d3983d6896666f63192b894b96d39b36cab",
       "from": "files/recovery.js"
     },
     {
       "path": "inmem.js",
       "mode": "0644",
-      "sha256": "a470042f6864c1f5944f21f1fe6e457ddd508ca087c2036392c0780e5d97ae60",
+      "sha256": "8169d17c969c3e060aac7a08a2f9873191400a7fcd4c9c526cea0f1abc7334fa",
       "from": "files/inmem.js"
     },
     {
       "path": "libwocpatch.so",
       "mode": "0644",
-      "sha256": "dfc3783cc1cda7c8595e0c7589e0cd42a0e43537941afeeea519491ba4ad1683",
+      "sha256": "05bc5086741b5c799707cdf23ae9ffaebf865fb686dc15ab7931b014dd65fac6",
       "from": "files/libwocpatch.so"
     },
     {
@@ -192,16 +198,28 @@
       "from": "files/woc-patch.sh"
     },
     {
+      "path": "dlt_policy.js",
+      "mode": "0644",
+      "sha256": "ea27ff153fa1bbe14f3e4b42fd1881a2e80add4979fd18ba33be188b6f0499c6",
+      "from": "files/dlt_policy.js"
+    },
+    {
       "path": "dlt_capture.js",
       "mode": "0644",
-      "sha256": "4af5fdabc427b813539aa05fb930a0827518fdd2bfebb579c2f3cc83e00d6553",
+      "sha256": "7fe01f77e30a46b62248fa77a468983f813aaef6c53512a8651f6954674cd0b8",
       "from": "files/dlt_capture.js"
     },
     {
       "path": "journal_keep.js",
       "mode": "0644",
-      "sha256": "457b57ba3b41a73b7ac9347c588cd770ef6e6120c8817143fa9ac61a08069514",
+      "sha256": "6713a1bb4f59644c6f9c34675ce3526537e31755897577443a4937a429a8f104",
       "from": "files/journal_keep.js"
+    },
+    {
+      "path": "processes.js",
+      "mode": "0644",
+      "sha256": "72b520df27cde7a10e6787d273d701d9b959e086254a216b7dd3ede3e542c642",
+      "from": "files/processes.js"
     },
     {
       "path": "logs.js",
@@ -218,7 +236,7 @@
     {
       "path": "logs_extra.js",
       "mode": "0644",
-      "sha256": "d32b8a978bf7b5d5f1590680b0054bfb10f30d2a8c302a5f3abda08f88ce4a64",
+      "sha256": "9ccaa91663c7a66f34071506d652d6be7d0274994cb33d74e1a0c2e7f97dd60f",
       "from": "files/logs_extra.js"
     },
     {
@@ -236,7 +254,7 @@
     {
       "path": "projection.js",
       "mode": "0644",
-      "sha256": "0a131bda99447c98a62dca33f3181acc56fa13012a3c9245646267e706a710cb",
+      "sha256": "383a9a3337997ec3f0d3a33f2b4bf8691f0624bebadab556af6031f2f40b1ea0",
       "from": "files/projection.js"
     },
     {
@@ -264,9 +282,15 @@
       "from": "files/cluster_map_layouts.js"
     },
     {
+      "path": "cluster_map_pictures.js",
+      "mode": "0644",
+      "sha256": "609742a5df9539e745777b28ad7fae7bde09d3f2d67e1b07ade337f2a69896c0",
+      "from": "files/cluster_map_pictures.js"
+    },
+    {
       "path": "collect-logs.sh",
       "mode": "0755",
-      "sha256": "39ca55568c0304e07ca1bd5b9b52d9cddc7ff2e7ad18be2845ad32ece5825872",
+      "sha256": "a56ea8ae7c971e2f33e8da3ce8f7e01629a50167909463d2d657b0cc62036297",
       "from": "files/collect-logs.sh"
     },
     {

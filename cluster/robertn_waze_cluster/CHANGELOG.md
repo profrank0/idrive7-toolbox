@@ -1,5 +1,72 @@
 # Changelog
 
+## 0.11.0
+
+- **New look for the Display, Maps and Log pages**, with everything they could do kept: big buttons and rows, switches and
+  choices that slide, filled icons, and rows that come in one after the other. Nothing moves, and nothing extra is drawn,
+  once a page stands still.
+- **Display** shows the cluster or the windscreen itself, live, with your settings in it: the dials with the car's speed and
+  gear, the map, the turn card, the info bar, the logo. Under it a big button for each part (**Map, Turn card, Info bar,
+  Fullscreen, Alerts**), on the right only that part's choices.
+- **The HUD map's size, brightness and place** have their own button, **Position**, on the Display page under Head-up display;
+  the map moves on the drawn windscreen as it does on the real one. The Maps page's **HUD map** opens it.
+- **Turn card** is picked from pictures; the **readings** are tiles with their value now, numbered in the order you tap them.
+  A fifth one takes the last one's place. **Pick for me** is the former Auto.
+- **Fullscreen**: what the right dial shows is picked under **Widgets**, the former pages.
+- **Maps**: a picture for each place the map can show, and a card each for CarPlay and Android Auto.
+- **Log**: a large QR code for the phone, Save logs in one tap; the app's lines one tap further.
+- **iDrive controller**: a list opened with it goes on in the list, and closed, back on its row; a button that can't be
+  pressed for now keeps the controller on it; turning goes from - to +, and over the HUD map's arrows as they stand.
+
+## 0.10.7
+
+- **The turn arrows on the HUD blink with the car's own lamps**, not at a pace of their own. The app hears each flash
+  from the car, measures the pace and keeps it for the next drive; a broken lamp's fast blink too. The arrows are drawn
+  a tenth of a second ahead, the time a picture takes to the windscreen. Idea: metil31's HUD Apps and Redline.
+- Maps page: **Restart instrument cluster**, for a cluster that lost BMW's map and ours and shows its gauges alone. Only
+  while parked, after Confirm, at most once a minute; the cluster and the HUD are dark for a moment. Found by
+  james10424's Custom Cluster.
+- Fullscreen map: 62 more to pick from for **Logo**, 93 in all, in four tabs: **M** (M4 GTS, 1M and XM new), **M
+  Perf.** (M35i, M60i, M140i, i4 M50, i5 M60, i7 M70 and iX M60 new), and the other models, **1 - 4** (118i to 440i)
+  and **5 - 8, X, Z4** (520i to 840d, X1 to X7, Z4).
+
+## 0.10.6
+
+- **HUD installed: Auto / Yes / No** in Settings, Auto by default. Auto goes by the instrument cluster, which enables the
+  HUD's display slot only on a car that has one; nothing is asked over diagnostics. After two minutes of driving
+  without it, every HUD choice goes: Show on, the HUD map panel and the HUD on the Display page. A HUD seen once is
+  kept, also while it is switched off in the car's own menu. The setting says what Auto found: Auto (Yes) or Auto (No).
+  A saved No stays No; Yes becomes Auto once.
+- Fullscreen map: **Logo** (Display page, Cluster; off unless one is picked) shows a logo on the map, top middle, under the
+  driver camera, where the map covers the car's own. The list on the right has M, M2 to M8 with their CS, X3 M to X6 M and
+  the M Performance models (M340i, X5's M50i and others). During a route it makes room for the turn card, unless **Turn
+  card** is Bottom or None. Idea and place: SzymonStach19's M Logo.
+- Fullscreen map: a song title too long for its place moves to its end and back in place of being cut, after
+  Hyperionism's Cockpit+. The renderer moves it by itself, without work for the app.
+- Album pictures in more PNG formats (grey, with a palette) show, and one still being written is read again in place of
+  showing half.
+- Maps page: **Instrument cluster not connected** in place of Starting… when the cluster offers no display for 20
+  seconds.
+- **Save logs** makes one file with everything: each app's log, the Store's own log and a summary to read first (Maps on
+  cluster 0.21.3).
+- Needs Maps on cluster 0.21.3, which asks CarPlay for the map again when its first picture does not come: updating this
+  app brings it along.
+
+## 0.10.5
+
+- Installs on head units without the `extendedLaneGuiding` signal (F40, G31 and others), also from Stores that refuse an
+  app asking for a signal the car lacks. The app did not use it.
+- Needs Maps on cluster 0.21.2, which shows Android Auto's map again on 2.4 GHz Wi-Fi: updating this app brings it along.
+
+## 0.10.4
+
+- Info bar: **Gear**, the gear engaged as D1 to D8, S1 to S8 or M1 to M8, and P, R, N.
+- **Speed limit and eDRIVE cut-outs** (was Speed limit cut-out) off has the fullscreen map over BMW's eDRIVE on the rev
+  dial too, as well as over its speed limit signs.
+- Less CPU while the app's page is open but one of BMW's pop-ups covers it: it is drawn once a second there, at once
+  when it is in front again.
+- Maps page: a **Position** button is grey where the HUD map has no room to move that way.
+
 ## 0.10.3
 
 - Display page: with the controller on a switch, the right panel explains it in place of the Info bar: what it does
