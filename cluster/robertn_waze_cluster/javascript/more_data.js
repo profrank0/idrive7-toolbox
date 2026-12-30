@@ -16,7 +16,9 @@
  *              value stays and the unit is not asked again.
  *   range()    km left in the tank, or null           KombiIF.statusRangeTankStatus range
  *   checkControl() true while the cluster lists a Check Control message (KombiIF.statusMenuCCMessage
- *              numberCheckControlMessage1-3: 1-65533), so its pop-up may show
+ *              numberCheckControlMessage1-3: 1-65533), so its pop-up may show; one that stays listed after its pop-up
+ *              (CC_LASTING, seen by james10424's Custom Cluster) counts CC_LASTING_MS; one that leaves the list before
+ *              its pop-up does (the 3 degree warning) counts CC_MIN_MS from its start, any other CC_END_MS after its end
  *   clock()    'H:MM' as the car's clock shows it: UTC and the time zone set in BMW's menu, from the cluster
  *              (KombiIF.timeDateUTC: statusTimeZonesId, a CommonTypes.TimeZone, and summer time when
  *              offsetWintertimeSummertimeUTC is 1); without it the head unit's own clock
@@ -60,13 +62,15 @@ function tyreC(raw, fahrenheit) {
 }
 const two = (n) => (n < 10 ? '0' : '') + n;
 
+const CC_LASTING = [275], CC_LASTING_MS = 12000, CC_MIN_MS = 12000, CC_END_MS = 3000;
+
 class MoreData extends EventEmitter {
     constructor(o) {
         super();
         this.signals = o.signals; this.log = o.log || { info() {}, warn() {} };
         this.now = o.now || (() => new Date());
         this.started = this.now().getTime();
-        this._p = null; this._t = null; this._temps = null; this._psi = false; this._basic = null; this._egsC = null; this._egsT = 0; this._egsFails = 0; this._range = null; this._cc = false;
+        this._p = null; this._t = null; this._temps = null; this._psi = false; this._basic = null; this._egsC = null; this._egsT = 0; this._egsFails = 0; this._range = null; this._cc = false; this._ccKey = ''; this._ccIds = []; this._ccT = 0; this._ccEnd = null;
         this.diag = o.diag || null; this._egs = null; this._wantGear = false; this._basicT = 0; this._left = false; this._offset = null; this._zoneLogged = false;
     }
 
@@ -83,7 +87,7 @@ class MoreData extends EventEmitter {
             statusTyrePressure: (v) => {
                 // pressures in psi (raw x 0.1 between 6 and 60): its temperatures come in deg F
                 this._psi = Object.keys(WHEELS).some((w) => { const r = v && v['actualValuePressureTyre' + WHEELS[w]]; return isNum(r) && r < 65532 && r * 0.1 > 6 && r * 0.1 < 60; });
-                this._p = wheels(v, 'actualValuePressureTyre'); this.emit('change');
+                this._set('_p', wheels(v, 'actualValuePressureTyre'));
             },
             // a change only when a whole degree changes (it comes every few seconds)
             statusTyreTemperature: (v) => {
@@ -95,7 +99,7 @@ class MoreData extends EventEmitter {
                 this._temps = now;
                 if (changed) this.emit('change');
             },
-            statusTargetTyrePressure: (v) => { this._t = wheels(v, 'targetPressureTyre'); this.emit('change'); },
+            statusTargetTyrePressure: (v) => { this._set('_t', wheels(v, 'targetPressureTyre')); },
         }, { pollMs: 10000 });
         // the car locked and left (its own state: parked or standby, nobody in it): the gearbox unit is not asked, so
         // the car can sleep (with the car off its broadcast stops, which is when the unit would be asked)
@@ -116,7 +120,7 @@ class MoreData extends EventEmitter {
                 if (!isNum(raw) || raw === 255) return;
                 if (this._basicFirst === undefined) this._basicFirst = raw;
                 else if (raw !== this._basicFirst) this._basicMoved = true;
-                this._basic = raw - 48; this._basicT = Date.now(); this.emit('change');
+                this._basicT = Date.now(); this._set('_basic', raw - 48);
             },
         });
         watch(KOMBI, {
@@ -124,24 +128,37 @@ class MoreData extends EventEmitter {
                 const id = v && v.statusTimeZonesId, summer = v && v.offsetWintertimeSummertimeUTC;
                 if (!this._zoneLogged && v) { this._zoneLogged = true; this.log.info('clock: zone ' + id + ', summer ' + summer + ', auto ' + v.timeZonesOffsetAutomaticallyUTC); }
                 const base = isNum(id) ? ZONES[id] : null;
-                this._offset = isNum(base) ? base + (summer === 1 ? 60 : 0) : null;
-                this.emit('change');
+                this._set('_offset', isNum(base) ? base + (summer === 1 ? 60 : 0) : null);
             },
             statusMenuCCMessage: (v) => {
                 const ids = [1, 2, 3].map((i) => v && v['numberCheckControlMessage' + i]).filter((n) => isNum(n) && n > 0 && n < 65534);
-                if ((ids.length > 0) === this._cc) return;
-                this._cc = ids.length > 0;
-                this.log.info('check control: ' + (this._cc ? 'message ' + ids.join(', ') : 'none'));
-                this.emit('change');
+                const key = ids.join(', ');
+                if (key === this._ccKey) return;
+                this._ccKey = key;
+                this.log.info('check control: ' + (key ? 'message ' + key : 'none'));
+                clearTimeout(this._ccEnd);
+                const now = Date.now(), end = (ms) => { this._ccEnd = setTimeout(() => this._set('_cc', false), ms); };
+                if (ids.some((n) => this._ccIds.indexOf(n) < 0)) this._ccT = now;
+                this._ccIds = ids;
+                const left = Math.min(CC_MIN_MS, Math.max(CC_END_MS, this._ccT + CC_MIN_MS - now));
+                if (!ids.length) { if (this._cc) end(left); return; }
+                if (ids.every((n) => CC_LASTING.indexOf(n) >= 0)) end(CC_LASTING_MS);
+                this._set('_cc', true);
             },
             statusRangeTankStatus: (v) => {
                 const r = v && v.range;
-                this._range = isNum(r) && r < 4095 ? r : null;
-                this.emit('change');
+                this._set('_range', isNum(r) && r < 4095 ? r : null);
             },
         });
         setInterval(() => this._askEgs(), EGS_MS);
         return this;
+    }
+
+    /* A value as the car sent it: a change is told only when it is another (the car repeats them). */
+    _set(name, v) {
+        const same = JSON.stringify(v) === JSON.stringify(this[name]);
+        this[name] = v;
+        if (!same) this.emit('change');
     }
 
     /* The gearbox unit asked while the gearbox oil is shown and the car's broadcast has none (recently). */

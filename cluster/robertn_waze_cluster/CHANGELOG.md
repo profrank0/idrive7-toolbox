@@ -1,5 +1,152 @@
 # Changelog
 
+## 0.17.0
+
+- **M car: the gear with the gearbox's three bars** on the info bar and the head-up display: which shift speed is chosen,
+  first, second fastest or third fastest. The gears read D1 to D8 and S1 to S8. The bars follow the setup the car puts
+  on (Road, M1 or M2); they stay dark until the car has said which.
+- **The power and torque dials find each car's own maximum**: the one the car gives BMW's sport display, such as 215 kW
+  and 420 Nm or 450 kW and 850 Nm, in place of 400 kW and 640 Nm on every car. It is remembered between drives. A higher
+  peak reached while driving still moves the end up.
+- The power reading follows M Vitals' Max power on Auto: the car's own maximum.
+- Save logs holds what the car's gearbox display reports.
+
+## 0.16.2
+
+- A head unit whose software is too old for the cluster map says so on the Maps page, "Head unit software too old, update
+  needed", in place of the technical reason, which stays in the log.
+
+## 0.16.1
+
+- **Settings in the new look**: open rows on the left, what the chosen setting can be on the right. A switch, a list and
+  the developer options work as before, with the controller and by touch.
+- **Saving logs is shown**: the Save logs button fills while the logs are saved and counts the seconds, then says Saved
+  logs with a green tick, or what went wrong.
+- Less CPU while Settings is open: the page is drawn when something changes, no longer 30 times a second.
+
+## 0.16.0
+
+- **New look**, the same as Engine Config and Fault Scanner: open rows in place of grey cards, the row the controller is
+  on lit in the theme's colour, no filled buttons, larger words. On every page: Maps, Display, Turn View, Road, Map
+  editor and Log.
+- **One colour theme for every app**: picked in any app's settings, the others follow.
+- The controller stays on a button while it can't be pressed on the Map editor page too.
+
+## 0.15.6
+
+- Opening Cluster functions from its tile: when the head unit refuses the page, the app asks again by itself instead of
+  needing a second tap.
+
+## 0.15.5
+
+- **M setup** is switched in Display, Fullscreen map, Widgets, which opens while the fullscreen map is on.
+  It is no longer on the Map page.
+- Fixed: BMW's short messages on the cluster (the 3 °C warning) were covered again after about two seconds. The info bar
+  and the fullscreen map now leave them free for at least 12 seconds.
+
+## 0.15.4
+
+- **M car**: while BMW's cluster asks to confirm M1 or M2 it is BMW's own again, without the map between the dials; the
+  fullscreen map is back when the question is gone. The app's own M1 / M2 card is gone too.
+
+## 0.15.3
+
+- **Fullscreen map**: a smoother change. Turned on, BMW's widgets and the small map stay until the fullscreen map is
+  ready, then all of it comes on together; turned off, BMW's widgets are back in about half a second (with Cluster
+  renderer 0.11.8).
+- **Fullscreen map**: when it does not come on, it is sent again by itself (after 20 seconds, then less and less often),
+  and the Maps page says why. While BMW shows its own screen there, or another app has it, it waits.
+- The log says why the fullscreen map is not on, also when it never started.
+
+## 0.15.2
+
+- **M car**: with BMW's M MODE in Sport or Track the cluster is BMW's own: no fullscreen map and no info bar. Both are
+  back in Road.
+- Fixed: BMW's messages at the bottom of the cluster (the seat belt, say) were covered: the app did not ask the car for
+  its list of messages. While there is one, it shows through the fullscreen map, and the info bar moves up over it.
+- **M car**: the info bar on the fullscreen map sits a little higher, clear of BMW's messages.
+
+## 0.15.1
+
+- **Logo**: the model logos are drawn like BMW's own on the cluster: wide square letters, chrome, the M's stripes in
+  their shades; and smaller.
+- **M car**: M1 or M2 turned on without a question leaves the fullscreen map on. While BMW's cluster asks its own
+  question it takes the whole screen, so the map shows between the dials until it is answered, without a second card
+  beside it; then the fullscreen map is back with the M1 or M2 card in its middle.
+- **Trip & powertrain** and **Power & torque** on the fullscreen map are their earlier, bigger size again.
+- **Green light**: the request for BMW's gong has the length as text: the car refused it as a number.
+- The fullscreen map's speed follows the car up to 12 times a second, as the head-up display's does (it was 5).
+
+## 0.15.0
+
+- **M car**: while BMW's cluster asks to confirm M1 or M2 it takes the whole screen; the map now shows between the dials
+  meanwhile, with a CONFIRM card in the cluster's own style on it, and the fullscreen map comes back right after. Turned
+  on, **M1** or **M2** and its setup show on the map for a moment.
+- **M setup** has its own switch on the Map page, under M car.
+- Fixed: the M setup's symbols stayed away after the fullscreen map was briefly off, until the car changed its setup; the
+  S or M beside the gear could go the same way.
+- Fixed: a faint vertical line in the map right of the M setup, where its shade was cut off.
+
+## 0.14.1
+
+- **Turbo cool-down** takes the place of the Warm-up / cool-down reading: stopped after hard driving, the seconds to let
+  the turbo cool; else OK. The time until the oil is warm is gone. Pick it again in Info bar or Readings.
+- **M car**: the fullscreen map's oil, coolant and battery readings are in the bottom corners, as before 0.14.0.
+
+## 0.14.0
+
+- New reading **Warm-up / cool-down** (Info bar and head-up display Readings): the minutes until the engine oil is warm;
+  stopped after hard driving, the seconds to let the turbo cool. An estimate from the oil's rise and how hard the car was
+  driven, after chyiz's Cluster+.
+- **Keep map during calls** (Display, Alerts; off by default): the fullscreen map stays while the phone rings or dials.
+- **M car**: the oil, coolant and battery readings of the fullscreen map sit higher, clear of the M cluster's bottom strip,
+  where a layer can leave a black box (Hyperionism's Cockpit+).
+- Smoother: the Power and torque bars and the head-up display's engine speed and boost sliders glide to each new value.
+
+## 0.13.2
+
+- **Hide logo on the cluster** is greyed while the map is off on the cluster, as it does nothing then.
+
+robertnisipeanu/idrive-apps' 0.11.7 (their numbering):
+- The head-up display settings and log capture controls stay in sync across reconnections.
+
+## 0.13.1
+
+- The **model logos** (M5, M340i, X3 M ...) are as they were before 0.13.0.
+
+## 0.13.0
+
+- **M car** (Display, Map): the fullscreen map as an M car's cluster has it, in red and orange. The speed stands on the M
+  line with the unit small beside it, the route's arrival on the line's left and the driving assistance under it. The song's
+  bar is red and slanted. The map keeps clear of the M dials' numbers and the info bar sits lower, just over BMW's white
+  lines.
+- **M setup** (with M car on, Widgets; on or off): engine, chassis and steering in a row under the speed, beside the driving assistance, each a
+  symbol with three short bars for its level, as the car sends them.
+- With M car on, **Gear** is one of the HUD readings; the gear under the speed, which BMW's own covers there, is not drawn.
+- The **widgets** (Now Playing, Trip and powertrain, Power and torque) are as small as BMW's own.
+- The **model logos** (M5, M340i, X3 M ...) are drawn new: a slimmer M, clear stripes in brighter colours, lighter letters.
+- **Tyre pressure** on every car as BMW's own widget: pressure over temperature round the car, a low tyre with its target.
+- Fullscreen map: the cruise control shows its speedometer and set speed, without the bar before them.
+- Fullscreen map: the **cut-outs** for BMW's speed limit signs and for eDRIVE / READY are switched one by one.
+- New icons: the app's pages' symbols and the fullscreen map's cruise control, distance, limiter and steering
+  wheel, drawn as clean modern line symbols.
+- Smoother and lighter: the dark shades behind the fullscreen map's speed and widgets are worked out once and kept, so the
+  speed going over 10 or 100 km/h no longer costs a heavy redraw; nothing is drawn for a value the car only repeats, or
+  for a warning that is no longer shown.
+
+## 0.12.1
+
+- Fullscreen map: gives the cluster to BMW's call card while the phone rings or dials, and comes back once the call is
+  answered or ends. On a car that keeps reporting a call that has ended, the map no longer stays off.
+- Own settings for a driver: the driver is checked again right before the settings change, and a lost answer greys the
+  switch until the settings are known.
+
+## 0.12.0
+
+- Fullscreen map: opens again when the car reports a phone call from before the map was switched on, which can be one that
+  ended long ago. A call that comes in, is dialled or changes while the map shows gives the cluster to BMW's call card as before.
+- Maintenance: the cluster renderer's client of 0.11.3.
+
 ## 0.11.0
 
 - **New look for the Display, Maps and Log pages**, with everything they could do kept: big buttons and rows, switches and

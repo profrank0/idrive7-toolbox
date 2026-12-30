@@ -170,13 +170,16 @@
         "statusActualValueTorque2": "rs",
         "statusSwitchDriveDynamicSport2": "rs",
         "statusVehicleDynamicEngine": "rs",
+        "statusVehicleDynamicEngineMaxValue": "rs",
         "statusFESVehicleDynamicSwitchHMI": "rs"
       }
     },
     "de.bmw.infotainment.misc.MDrive": {
       "instances": "1",
       "attributes": {
-        "dataDisplayGearbox": "s"
+        "dataDisplayGearbox": "s",
+        "controlDisplayMSystems": "rs",
+        "statusMDriveTwo": "rs"
       }
     },
     "de.bmw.body.Light": {
@@ -224,6 +227,7 @@
       "instances": "1",
       "attributes": {
         "statusRangeTankStatus": "rs",
+        "statusMenuCCMessage": "rs",
         "timeDateUTC": "rs",
         "statusKombiSelection": "rs",
         "statusBordcomputerAverage": "rs"

@@ -21,6 +21,9 @@
  *              gearbox hot, that alert in their place until the BC button dismisses it), Trip & powertrain (fuel used
  *              on average, the engine oil and coolant, the gearbox oil, the fuel range, a hybrid's electric range), Power & torque (two bars filling up)
  *
+ * With `m` (setting mLook) all of it is drawn as an M car's cluster has it (m_look.js), with the M setup over the speed
+ * (`setup`: { engine, chassis, steering }).
+ *
  * Every layer is drawn again only when what it shows changed (each has a key); the speed at most SPEED_HZ a second,
  * the page's values WIDGET_HZ (another page at once), the song's time once a second and its bar each BAR_S.
  *
@@ -32,6 +35,7 @@ const { ClusterRender } = require('./cluster_render_client.js');
 const { Canvas } = require('./kit/canvas');
 const { count } = require('./cpu_report.js');
 const mLogo = require('./m_logo.js'), { isLogo } = mLogo;
+const MLOOK = require('./m_look.js');
 
 const W = 1920, H = 720;
 /* The speed left in the map, as BMW's Map view has it: BMW's line (LINE: its row, height, the gap's start, its end)
@@ -75,7 +79,7 @@ const LOGO_RECT = { x: 700, y: 0, w: 520, h: 136 }, LOGO_CORE = { x: 16, y: 0, w
 const LOGO_SLANT = 72;
 /* The model's logo (m_logo.js) over the map: MLOGO_H px high in the middle of MLOGO_RECT, where the car's own logo sits
  * on clusters with the driver camera. */
-const MLOGO_H = 40, MLOGO_RECT = { x: 800, y: 138, w: 320, h: 64 };
+const MLOGO_H = 28, MLOGO_RECT = { x: 800, y: 138, w: 320, h: 64 };
 /* The smallest box holding every pixel that differs between RGBA images a and b (w x h), or null: the same. */
 function changedBox(a, b, w, h) {
     const A = new Uint32Array(a.buffer, a.byteOffset, w * h), B = new Uint32Array(b.buffer, b.byteOffset, w * h);
@@ -154,7 +158,9 @@ function bandAt(i, x, y) {
  * a bright line on the fill's top. */
 function bandFs(i) {
     const b = BANDS[i], box = bandBox(i), f = (v) => (Number.isInteger(v) ? v + '.0' : String(v)), H = BAND.bottom - BAND.top;
-    const colour = `vec3 c = mix(vec3(0.23, 0.42, 0.88), vec3(0.36, 0.63, 1.0), smoothstep(0.0, 0.35, t));
+    const colour = M ? `vec3 c = mix(vec3(0.98, 0.62, 0.16), vec3(0.98, 0.42, 0.1), smoothstep(0.0, 0.4, t));
+    c = mix(c, vec3(0.94, 0.2, 0.1), smoothstep(0.4, 0.75, t));
+    c = mix(c, vec3(0.86, 0.05, 0.09), smoothstep(0.75, 1.0, t));` : `vec3 c = mix(vec3(0.23, 0.42, 0.88), vec3(0.36, 0.63, 1.0), smoothstep(0.0, 0.35, t));
     c = mix(c, vec3(0.55, 0.45, 0.95), smoothstep(0.35, 0.6, t));
     c = mix(c, vec3(0.78, 0.33, 0.8), smoothstep(0.6, 0.8, t));
     c = mix(c, vec3(0.88, 0.27, 0.45), smoothstep(0.8, 0.92, t));
@@ -192,12 +198,17 @@ const POWER_VALUES = (() => {
     const x = WIDGET_RECT.x + Math.floor(lo) + 2, y = WIDGET_RECT.y + BAND.top - 16;
     return { x, y, w: WIDGET_RECT.x + Math.ceil(hi) + 84 - x, h: BAND.bottom - BAND.top + 32 };
 })();
-/* Now Playing's art and the middle of what is under it; the timeline under the artist. */
-const ART = { x: 132, y: 98, side: 176 }, MID = ART.x + ART.side / 2;
-const TIMELINE = { x: WIDGET_RECT.x + MID - 180, y: WIDGET_RECT.y + 362, w: 360, h: 52 };
-/* Its two layers: the time (drawn again each second) over the bar (each BAR_S seconds, or paused or not). */
+/* Now Playing's art and the middle of what is under it; the timeline under the artist, as its two layers: the time (drawn
+ * again each second) over the bar (each BAR_S seconds, or paused or not). The title and the artist: the widest, their
+ * baselines, their sizes from the largest; a title too long for the page in its own layer (TITLE_RECT). As large as BMW's own media
+ * widget. */
+const BAR_S = 2, TITLE_BASE = 36;
+const MEDIA = { art: { x: 126, y: 128, side: 124 }, titleW: 304, title: 300, titles: [36, 33, 31, 29], artist: 334, artists: [28, 25, 22], bar: { dy: 348, w: 280 } };
+const ART = MEDIA.art, MID = ART.x + ART.side / 2, TITLE_W = MEDIA.titleW;
+const TITLE_RECT = { x: WIDGET_RECT.x + MID - TITLE_W / 2, y: WIDGET_RECT.y + MEDIA.title - TITLE_BASE, w: TITLE_W, h: 48 };
+const TIMELINE = { x: WIDGET_RECT.x + MID - MEDIA.bar.w / 2, y: WIDGET_RECT.y + MEDIA.bar.dy, w: MEDIA.bar.w, h: 52 };
 const TIME_NUM = { x: TIMELINE.x + TIMELINE.w - 160, y: TIMELINE.y, w: 160, h: 28 };
-const TIME_BAR = { x: TIMELINE.x, y: TIMELINE.y + 28, w: TIMELINE.w, h: TIMELINE.h - 28 }, BAR_S = 2;
+const TIME_BAR = { x: TIMELINE.x, y: TIMELINE.y + 28, w: TIMELINE.w, h: TIMELINE.h - 28 };
 /* Waze over the cluster between BMW's dials, under these layers: from dial to dial and from under the dials' top
  * numbers (over BMW's logo) down to the bottom strip; Waze's middle rows, sized a multiple of 4 so it can go packed; its
  * edges faded into BMW's picture over MAP_FEATHER px, in the owner's outline (2026-12-01): an oval, rounded MAP_SHAPE at
@@ -268,20 +279,25 @@ function cleanBites(list) {
     });
 }
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
-/* The map's place, source and shape: signs false, no bites round BMW's speed limit signs and its eDRIVE (SIGN_BITES), the map
- * over them; adj, the edge moved (EDGE_KEYS). The source keeps the map's scale where Waze's picture
+/* The map's place, source and shape: cuts { limit, edrive }, one false, no bites round BMW's speed limit signs or its
+ * eDRIVE / READY (LIMIT_BITES, EDRIVE_BITES), the map over them (false: neither); adj, the edge moved (EDGE_KEYS). The source keeps the map's scale where Waze's picture
  * holds it, so the streets stay where they were; past the picture (the default already shows its whole width), the
- * picture fitted, its shape kept; bites, the cut-outs (cleanBites; left out, DEFAULT_BITES). code and cuts: the edge and the
+ * picture fitted, its shape kept; bites, the cut-outs (cleanBites; left out, DEFAULT_BITES); m, between an M car's dials
+ * (m_look.js HOST, SHAPE and its BITES). code and cuts: the edge and the
  * cut-outs in lines to send (edgeCode, bitesCode). */
-/* The cut-outs, by their place in the list, that go with the setting fullSigns off: 1 and 2 (the speed limit signs), 4 (eDRIVE). */
-const SIGN_BITES = [0, 1, 3];
-function mapGeom(signs, adj, bites) {
-    const a = {};
+/* The cut-outs, by their place in the list, that go with the settings fullSigns (the speed limit signs) and fullEdrive off. */
+const LIMIT_BITES = [0, 1], EDRIVE_BITES = [3];
+const cutsOf = (c) => (c && typeof c === 'object' ? { limit: c.limit !== false, edrive: c.edrive !== false } : { limit: c !== false, edrive: c !== false });
+/* The cut-outs in the list that cuts leaves out. */
+const offBites = (cuts) => { const c = cutsOf(cuts); return (c.limit ? [] : LIMIT_BITES).concat(c.edrive ? [] : EDRIVE_BITES); };
+const defaultBites = (m) => (m ? MLOOK.BITES : DEFAULT_BITES);
+function mapGeom(cutouts, adj, bites, m) {
+    const a = {}, off = offBites(cutouts);
     EDGE_KEYS.forEach((k) => { a[k] = Math.round(num(adj && adj[k]) / 2) * 2; });
-    const shape = Object.assign({}, MAP_SHAPE), list = cleanBites(bites) || DEFAULT_BITES;
+    const shape = Object.assign({}, MAP_SHAPE, m ? MLOOK.SHAPE : null), list = cleanBites(bites) || defaultBites(m);
     for (let n = 1; n <= BITES; n++) ['x', 'y', 'w', 'h', 'radius'].forEach((k) => delete shape[BITE_KEY(n) + k]);
     list.forEach((b, i) => {
-        if (!b || (signs === false && SIGN_BITES.indexOf(i) >= 0)) return;
+        if (!b || off.indexOf(i) >= 0) return;
         const p = BITE_KEY(i + 1);
         Object.assign(shape, { [p + 'x']: b.x, [p + 'y']: b.y, [p + 'w']: b.w, [p + 'h']: b.h });
         // cut-out 1's corners: bite_radius, the others' default; the others their own where it differs
@@ -289,8 +305,9 @@ function mapGeom(signs, adj, bites) {
         else if (Math.max(1, b.r) !== shape.bite_radius) shape[p + 'radius'] = Math.max(1, b.r);
     });
     const R = MAP_HOST, S = MAP_SRC, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-    let x0 = clamp(R.x - a.l - a.all, 0, W - 64), x1 = clamp(R.x + R.w + a.r + a.all, x0 + 64, W);
-    let y0 = clamp(R.y - a.t - a.all, 0, H - 64), y1 = clamp(R.y + R.h + a.b + a.all, y0 + 64, H);
+    const B = m ? MLOOK.HOST : R;
+    let x0 = clamp(B.x - a.l - a.all, 0, W - 64), x1 = clamp(B.x + B.w + a.r + a.all, x0 + 64, W);
+    let y0 = clamp(B.y - a.t - a.all, 0, H - 64), y1 = clamp(B.y + B.h + a.b + a.all, y0 + 64, H);
     // a multiple of 4 each way (packed), shrunk from the right and the bottom
     x1 = x0 + ((x1 - x0) & ~3); y1 = y0 + ((y1 - y0) & ~3);
     const host = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
@@ -303,7 +320,7 @@ function mapGeom(signs, adj, bites) {
     shape.radius = Math.max(20, shape.radius + a.cl);
     shape.radius_right = Math.max(20, shape.radius_right + a.cr);
     const code = edgeCode(host, shape), cuts = bitesCode(list);
-    return { key: (signs === false ? 'nosigns ' : 'signs ') + code + ' ' + cuts, host, src, shape, code, cuts, cutouts: list };
+    return { key: (m ? 'M ' : '') + 'off' + off.join() + ' ' + code + ' ' + cuts, host, src, shape, code, cuts, cutouts: list };
 }
 /* The cut-outs as one line: each number with x,y,w,h,r; a removed one left out. */
 function bitesCode(list) {
@@ -377,6 +394,11 @@ const COL = {
     red: '#ef4444', outline: [2, 6, 12, 150], divider: [80, 125, 175, 120], track: [36, 56, 78, 175], tile: [16, 28, 46, 235],
     rim: [68, 112, 160, 180], purple: '#b35cff',
 };
+/* The M look on or off (setting mLook): COL's accents and what is drawn M's way below follow it. */
+const COL_OWN = Object.assign({}, COL);
+let M = false;
+function setM(on) { M = !!on; Object.assign(COL, COL_OWN, M ? MLOOK.COL : null); }
+const glowRgb = () => (M ? MLOOK.GLOW : [56, 178, 246]);
 /* The pages the BC button goes through, in this order (each on with its setting, main.js). */
 const WIDGETS = ['media', 'tyres', 'trip', 'power'];
 /* Engine oil colder than this: blue (not warmed up); hotter than OIL_HOT: amber. Coolant hotter than COOLANT_HOT: red. */
@@ -421,6 +443,8 @@ function fitLine(cv, s, w, sizes, font) {
     while (cps.length > 3 && width(cps.join('').trim() + '...', size) > w) cps.pop();
     return { text: cps.join('').trim() + '...', size, long: true };
 }
+/* What m_look.js draws with. */
+const mTools = { outlined, fitLine, shade, COL };
 /* A soft round glow of rgb, strongest in the middle. */
 function glowAt(cv, cx, cy, r, rgb, peak) {
     for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(cv.h - 1, Math.ceil(cy + r)); y++) {
@@ -552,6 +576,7 @@ function speedLine(cv) {
 }
 /* The speed's line and unit alone, drawn once a unit: the number over them is text the renderer draws (speedFonts). */
 function drawSpeedBase(cv, s) {
+    if (M) { MLOOK.speedBase(cv, s.unit, mTools); return; }
     speedLine(cv);
     outlined(cv, s.unit || 'km/h', NUM_RIGHT + UNIT_DX, BASE - UNIT_UP, UNIT_SIZE, COL.white, { font: 'bold' });
 }
@@ -595,68 +620,70 @@ function speedFonts() {
 }
 /* The speed under BMW's line: the number right-aligned at NUM_RIGHT, the unit after it. */
 function drawSpeed(cv, s) {
-    speedLine(cv);
     const txt = isNum(s.speed) ? String(Math.round(s.speed)) : '--', dw = digitW(cv);
+    if (M) {
+        MLOOK.speedBase(cv, s.unit, mTools);
+        Array.from(txt).forEach((ch, i) => outlined(cv, ch, MLOOK.NUM_RIGHT - (txt.length - i - 0.5) * dw, MLOOK.BASE, NUM_SIZE, COL.white, { font: 'num', align: 'center' }));
+        return;
+    }
+    speedLine(cv);
     // bold, as BMW's own number; each character centred in a digit's width from NUM_RIGHT leftwards (speedFonts')
     Array.from(txt).forEach((ch, i) => outlined(cv, ch, NUM_RIGHT - (txt.length - i - 0.5) * dw, BASE, NUM_SIZE, COL.white, { font: 'num', align: 'center' }));
     outlined(cv, s.unit || 'km/h', NUM_RIGHT + UNIT_DX, BASE - UNIT_UP, UNIT_SIZE, COL.white, { font: 'bold' });
 }
-/* The steering wheel symbol at x: a ring with its spokes, green while it steers. */
 /* The assistance's symbols as BMW's cluster draws them above the speed (photos of the owner's cluster, 2026-12-04):
  * green while it acts, grey on standby or while the accelerator overrides it, red for a warning. */
-const ASSIST_COL = { green: [118, 214, 38, 255], grey: [150, 156, 162, 255], red: [239, 68, 68, 255], road: [60, 66, 74, 200], slot: [96, 104, 112, 120] };
-/* BMW's cruise control symbol: a speedometer's arc with its needle (cx, cy its centre), and for the cruise control
- * (wedge) the slanted bar before it. */
-function drawGauge(cv, cx, cy, col, wedge) {
-    if (wedge) cv.convex([[cx - 40, cy + 6], [cx - 31, cy - 6], [cx - 17, cy - 6], [cx - 22, cy + 6]], wedge);
-    cv.arc(cx, cy, 11, 15, -110, 110, col, { round: true });
-    cv.line(cx, cy, cx + 9, cy - 9, 3.5, col);
-    cv.circle(cx, cy, 3, col);
+const ASSIST_COL = { green: [118, 214, 38, 255], grey: [150, 156, 162, 255], red: [239, 68, 68, 255], slot: [96, 104, 112, 120] };
+/* BMW's cruise control symbol: a speedometer's arc with its needle (cx, cy its centre, k its size). */
+function drawGauge(cv, cx, cy, col, k) {
+    cv.arc(cx, cy, 12.4 * k, 15.6 * k, -125, 125, col, { round: true });
+    cv.convex([[cx + 9.6 * k, cy - 9.6 * k], [cx + 1.9 * k, cy + 1.9 * k], [cx - 1.9 * k, cy + 1.9 * k], [cx - 1.9 * k, cy - 1.9 * k]], col);
+    cv.circle(cx, cy, 3.1 * k, col);
 }
 /* BMW's steering wheel: the rim, the spokes left, right and down, and the hub; filled in green while it steers. */
-function drawWheel(cv, cx, cy, col, active) {
-    if (active) cv.circle(cx, cy, 16, [col[0], col[1], col[2], 70]);
-    cv.arc(cx, cy, 13, 18, 0, 360, col);
-    cv.convex([[cx - 14, cy - 2], [cx + 14, cy - 2], [cx + 7, cy + 5], [cx - 7, cy + 5]], col);
-    cv.convex([[cx - 4, cy + 3], [cx + 4, cy + 3], [cx + 3, cy + 15], [cx - 3, cy + 15]], col);
-    cv.circle(cx, cy + 1, 5, col);
+function drawWheel(cv, cx, cy, col, active, k) {
+    if (active) cv.circle(cx, cy, 16 * k, [col[0], col[1], col[2], 50]);
+    cv.arc(cx, cy, 14.4 * k, 17.8 * k, 0, 360, col);
+    cv.convex([[cx - 15 * k, cy - 3 * k], [cx + 15 * k, cy - 3 * k], [cx + 5 * k, cy + 3.6 * k], [cx - 5 * k, cy + 3.6 * k]], col);
+    cv.convex([[cx - 3.6 * k, cy + 2 * k], [cx + 3.6 * k, cy + 2 * k], [cx + 2.6 * k, cy + 15.5 * k], [cx - 2.6 * k, cy + 15.5 * k]], col);
+    cv.circle(cx, cy, 5.2 * k, col);
 }
-/* The distance kept to the car in front (1-4), as BMW's bars: a road narrowing into the distance, its bars from the
- * nearest (bottom, widest) out, the ones not set as empty slots. x, y: the road's bottom left; w its bottom width. */
+/* The distance kept to the car in front (1-4): four bars narrowing into the distance, the nearest at the bottom and the
+ * widest, the ones not set faint. x, y: their bottom left; w the bottom one's width. */
 function drawDistance(cv, x, y, w, h, n, col) {
-    const top = w * 0.45, at = (f) => { const ww = w - (w - top) * f; return [x + (w - ww) / 2, ww]; };
-    const [tx, tw] = at(1);
-    cv.convex([[x, y], [x + w, y], [tx + tw, y - h], [tx, y - h]], ASSIST_COL.road);
+    const step = h / 4, t = step * 0.62, half = (d) => w / 2 * (1 - 0.6 * d / h), mid = x + w / 2;
     for (let i = 0; i < 4; i++) {
-        const f0 = 0.06 + i * 0.235, f1 = f0 + 0.16, [x0, w0] = at(f0), [x1, w1] = at(f1);
-        const p = [[x0 + 3, y - h * f0], [x0 + w0 - 3, y - h * f0], [x1 + w1 - 3, y - h * f1], [x1 + 3, y - h * f1]];
-        cv.convex(p, i < n ? col : ASSIST_COL.slot);
+        const lo = i * step, hi = lo + t, bar = (g, c) => cv.convex([[mid - half(lo) - g, y - lo + g], [mid + half(lo) + g, y - lo + g], [mid + half(hi) + g, y - hi - g], [mid - half(hi) - g, y - hi - g]], c);
+        bar(1, COL.outline);
+        bar(0, i < n ? col : ASSIST_COL.slot);
     }
 }
-/* What BMW shows of the assistance (assist_state.js state()), where BMW shows it: the cruise control's symbol, or the
+/* What BMW shows of the assistance (assist_state.js state()), where BMW shows it: the cruise control's speedometer, or the
  * limiter's with LIM; its set speed; the distance bars; the steering wheel. */
 function drawAssist(cv, a) {
-    const cy = 36;
-    let x = 4;
+    const k = M ? MLOOK.ASSIST_K : 1, w = (M ? MLOOK.ASSIST_RECT : ASSIST_RECT).w, cy = M ? MLOOK.ASSIST_Y : 36, size = Math.round(25 * k);
+    let x = 3;
+    const words = (s, col) => { outlined(cv, s, x, cy + 9 * k, size, col, { font: 'bold' }); x += cv.textWidth(s, size, face(s, { font: 'bold', literal: true })) + 9 * k; };
     if (a.cruise || a.limiter) {
         const lim = !a.cruise, on = lim ? a.limiter === 'active' : a.active, col = on ? ASSIST_COL.green : ASSIST_COL.grey;
-        drawGauge(cv, x + 58, cy + 4, col, lim ? null : col);
-        x += 78;
-        if (lim) { outlined(cv, 'LIM', x, cy + 12, 22, col, { font: 'bold' }); x += 50; }
-        if (isNum(a.speed)) { outlined(cv, String(a.speed), x, cy + 12, 24, col, { font: 'bold' }); x += 14 * String(a.speed).length + 12; }
+        drawGauge(cv, x + 16 * k, cy + 2 * k, col, k);
+        x += 38 * k;
+        if (lim) words('LIM', col);
+        if (isNum(a.speed)) words(String(a.speed), col);
     }
     if (a.distance) {
         const col = a.distanceColour === 'green' ? ASSIST_COL.green : a.distanceColour === 'red' ? ASSIST_COL.red : ASSIST_COL.grey;
-        drawDistance(cv, x, 58, 50, 50, Math.min(4, a.distance), col);
-        x += 62;
+        drawDistance(cv, x + 2, cy + 17 * k, 44 * k, 38 * k, Math.min(4, a.distance), col);
+        x += 55 * k;
     }
     if (a.wheel) {
         const col = a.wheel === 'green' ? ASSIST_COL.green : a.wheel === 'warning' ? ASSIST_COL.red : ASSIST_COL.grey;
-        drawWheel(cv, Math.min(x + 20, ASSIST_RECT.w - 22), cy, col, a.wheel === 'green');
+        drawWheel(cv, Math.min(x + 19 * k, w - 19 * k), cy, col, a.wheel === 'green', k);
     }
 }
 /* The route's end (dest_info.js now()) in a line from the speed's left: its arrival time, then the time and the distance left. */
 function drawDest(cv, d) {
+    if (M) { MLOOK.dest(cv, d, mTools); return; }
     const rest = [d.left, d.dist].filter(Boolean).join(' · '), o = { font: 'bold' };
     let x = 8;
     if (d.arrival) {
@@ -749,21 +776,21 @@ function noteTile(cv) {
     cv.roundRect(ART.x, ART.y, ART.side, ART.side, 4, COL.tile);
     cv.strokeRoundRect(ART.x, ART.y, ART.side, ART.side, 4, 2, COL.rim);
     // the note's ink (62 x 74) centred in the tile
-    const x = MID - 31, y = ART.y + 51;
-    cv.roundRect(x, y + 52, 26, 22, 11, COL.icy);
-    cv.roundRect(x + 36, y + 44, 26, 22, 11, COL.icy);
-    cv.fillRect(x + 21, y + 6, 5, 56, COL.icy);
-    cv.fillRect(x + 57, y, 5, 54, COL.icy);
-    cv.fillRect(x + 21, y, 41, 8, COL.icy);
+    const x = MID - 31, y = ART.y + Math.round((ART.side - 74) / 2);
+    const col = M ? COL.cyan : COL.icy;
+    cv.roundRect(x, y + 52, 26, 22, 11, col);
+    cv.roundRect(x + 36, y + 44, 26, 22, 11, col);
+    cv.fillRect(x + 21, y + 6, 5, 56, col);
+    cv.fillRect(x + 57, y, 5, 54, col);
+    cv.fillRect(x + 21, y, 41, 8, col);
 }
 
 /* The song's title (the artist where it has none) as large as fits; long: cut at the smallest size. */
-const TITLE_W = 392, titleLine = (cv, m) => fitLine(cv, m.title || m.artist, TITLE_W, [42, 38, 35, 32], 'bold');
+const titleFont = () => (M ? 'label' : 'bold'), titleLine = (cv, m) => fitLine(cv, m.title || m.artist, TITLE_W, MEDIA.titles, titleFont());
 /* A title too long for the page, moved to its end and back by the cluster's own renderer: its words drawn once into a
  * picture as wide as they are (up to TITLE_MAX), which the layer in TITLE_RECT shows a part of, u_from its left edge. The
  * move is an animation the renderer plays, so nothing is sent while it runs. */
-const TITLE_MAX = 2048, TITLE_SIZE = 35, TITLE_BASE = 36, TITLE_PAD = 8, TITLE_PX_S = 45, TITLE_WAIT_MS = 2500;
-const TITLE_RECT = { x: WIDGET_RECT.x + MID - TITLE_W / 2, y: WIDGET_RECT.y + 318 - TITLE_BASE, w: TITLE_W, h: 48 };
+const TITLE_MAX = 2048, TITLE_SIZE = MEDIA.titles[2], TITLE_PAD = 8, TITLE_PX_S = 45, TITLE_WAIT_MS = 2500;
 const titleFs = (w) => `#version 100
 precision highp float;
 uniform sampler2D u_title;
@@ -782,10 +809,10 @@ function titleKeys(far) {
 }
 /* The long title's picture. */
 function titlePicture(text) {
-    const width = (s) => new Canvas(1, 1).textWidth(s, TITLE_SIZE, face(s, { font: 'bold', literal: true }));
-    const t = fitLine(new Canvas(1, 1), text, TITLE_MAX - 2 * TITLE_PAD, [TITLE_SIZE], 'bold').text;
+    const size = TITLE_SIZE, width = (s) => new Canvas(1, 1).textWidth(s, size, face(s, { font: titleFont(), literal: true }));
+    const t = fitLine(new Canvas(1, 1), text, TITLE_MAX - 2 * TITLE_PAD, [size], titleFont()).text;
     const cv = new Canvas(Math.min(TITLE_MAX, Math.max(TITLE_W, Math.ceil(width(t)) + 2 * TITLE_PAD)), TITLE_RECT.h).clear([0, 0, 0, 0]);
-    clean(cv, t, TITLE_PAD, TITLE_BASE, TITLE_SIZE, COL.white, { font: 'bold' });
+    clean(cv, t, TITLE_PAD, TITLE_BASE, size, COL.white, { font: titleFont() });
     return cv;
 }
 
@@ -796,18 +823,18 @@ function drawMedia(cv, m) {
         cv.drawImage(m.art.rgba, m.art.w, m.art.h, ART.x, ART.y, ART.side, ART.side);
         cv.strokeRoundRect(ART.x, ART.y, ART.side, ART.side, 4, 1, [255, 255, 255, 52]);
     } else {
-        glowAt(cv, MID, ART.y + ART.side / 2, 138, [56, 178, 246], playing ? 38 : 24);
+        glowAt(cv, MID, ART.y + ART.side / 2, Math.round(ART.side * 0.784), glowRgb(), playing ? 38 : 24);
         noteTile(cv);
     }
     if (!playing) {
-        clean(cv, 'No media playing', MID, 338, 30, '#cbd2dc', { font: 'bold', align: 'center' });
-        clean(cv, 'Press BC for the next widget', MID, 376, 21, COL.grey, { font: 'label', align: 'center' });
+        clean(cv, 'No media playing', MID, MEDIA.title + 20, 25, '#cbd2dc', { font: 'bold', align: 'center' });
+        clean(cv, 'Press BC for the next widget', MID, MEDIA.title + 50, 18, COL.grey, { font: 'label', align: 'center' });
         return;
     }
     const t = titleLine(cv, m);
     // one too long is left to its own layer, which moves it (FullMap _title)
-    if (!m.titleMoves || !t.long) clean(cv, t.text, MID, 318, t.size, COL.white, { font: 'bold', align: 'center' });
-    if (m.title && m.artist) { const a = fitLine(cv, m.artist, 388, [31, 28, 25], 'label'); clean(cv, a.text, MID, 352, a.size, '#dde3ec', { font: 'label', align: 'center' }); }
+    if (!m.titleMoves || !t.long) clean(cv, t.text, MID, MEDIA.title, t.size, COL.white, { font: titleFont(), align: 'center' });
+    if (m.title && m.artist) { const a = fitLine(cv, m.artist, TITLE_W - 4, MEDIA.artists, 'label'); clean(cv, a.text, MID, MEDIA.artist, a.size, '#dde3ec', { font: 'label', align: 'center' }); }
 }
 const mmss = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 /* The song's timeline, as BMW's own media widget's: the time played small over its right end; a blue bar to where the
@@ -825,6 +852,7 @@ function drawTimeNum(cv, t, x = 0, y = 0) {
 /* The bar (x, y: where TIME_BAR's corner is in cv). */
 function drawTimeBar(cv, t, x = 0, y0 = 0) {
     const w = TIMELINE.w, f = t.total > 0 ? clamp(t.elapsed / t.total, 0, 1) : 0, fill = Math.round(w * f), y = y0 + 4, h = 12;
+    if (M) { MLOOK.timeBar(cv, x, y, w, 14, fill, t.paused ? [255, 179, 71, 255] : MLOOK.RED); return; }
     // the bar's rows each a pixel shorter than the one over it: the slanted end, at least h wide; the line's rows
     // (from LINE_ROW) each TIME_GAP px after the bar's end in that row, so its start is slanted with it
     const LINE_ROW = h - 5, end = Math.max(h, fill), col = t.paused ? [255, 179, 71, 255] : TIME_BLUE;
@@ -836,47 +864,15 @@ function drawTimeBar(cv, t, x = 0, y0 = 0) {
     for (let r = 0; r < h; r++) cv.fillRect(x, y + r, end - r, 1, col);
 }
 
-/* The four tyres round a car seen from above, each its pressure and its target (or none), its temperature by its
- * corner's name; the alert's tyres amber. */
-/* The car under the four tyres (tyreCorner's), drawn once a layout. */
-function tyreCar(cv, carY) {
-    const cx = 198 - 29, cw = 58, ch = 148;
-    cv.roundRect(cx, carY, cw, ch, 18, [16, 28, 46, 225]);
-    cv.strokeRoundRect(cx, carY, cw, ch, 18, 2, [92, 142, 198, 205]);
-    cv.roundRect(cx + 9, carY + 36, cw - 18, 72, 9, [9, 16, 28, 225]);
-    cv.strokeRoundRect(cx + 9, carY + 36, cw - 18, 72, 9, 1.5, [76, 122, 174, 160]);
-}
-const TYRE_CORNERS = { FL: [-13, 14, 42, 'front', 'left'], FR: [60, 14, 354, 'front', 'right'], RL: [-13, 102, 42, 'rear', 'left'],
-    RR: [60, 102, 354, 'rear', 'right'] };
-/* One tyre: its wheel by the car, its corner and temperature, pressure and target beside it. */
-function tyreCorner(cv, t, k, carY, frontY, rearY, hot) {
-    const [dx, dy, tx, row, align] = TYRE_CORNERS[k], wx = 169 + dx, wy = carY + dy, ty = row === 'front' ? frontY : rearY;
-    const unit = t.unit || { fmt: (v) => v.toFixed(1), name: 'bar' };
-    const p = (t.bar || {})[k], tg = (t.target || {})[k], low = (t.low || []).indexOf(k) >= 0;
-    const sev = low ? (hot ? 'red' : 'amber') : !isNum(p) ? 'none' : 'ok';
-    const wCol = sev === 'red' ? [239, 68, 68, 255] : sev === 'amber' ? [255, 179, 71, 255] : sev === 'ok' ? [56, 199, 255, 240] : [86, 104, 128, 185];
-    if (low) cv.roundRect(wx - 3, wy - 3, 17, 34, 5, sev === 'red' ? [239, 68, 68, 95] : [255, 179, 71, 95]);
-    cv.roundRect(wx, wy, 11, 28, 3, wCol);
-    const pCol = sev === 'red' ? COL.red : sev === 'amber' ? COL.amber : COL.white;
-    // the corner, then the tyre's temperature (when the car sends it)
-    const tc = (t.temp || {})[k], tag = isNum(tc) ? (align === 'left' ? k + '   ' + deg(tc) : deg(tc) + '   ' + k) : k;
-    outlined(cv, tag, tx, ty, 16, low ? pCol : COL.tag, { font: 'bold', align });
-    outlined(cv, isNum(p) ? unit.fmt(p) + ' ' + unit.name : '-- ' + unit.name, tx, ty + 31, 30, pCol, { font: 'num', align });
-    outlined(cv, isNum(tg) ? 'target ' + unit.fmt(tg) : '', tx, ty + 56, 20, COL.soft, { font: 'bold', align });
-}
-/* Where a tyre's part is (its half of the page, its row), for drawing it again on its own (widgetParts). */
-function tyreRect(k, carY, frontY, rearY) {
-    const [, dy, , row, align] = TYRE_CORNERS[k], top = Math.min((row === 'front' ? frontY : rearY) - 20, carY + dy - 4);
-    return { x: align === 'left' ? 0 : 198, y: top, w: 198, h: row === 'front' ? 92 : 100 };
-}
-function tyreBlock(cv, t, carY, frontY, rearY, hot) {
-    tyreCar(cv, carY);
-    Object.keys(TYRE_CORNERS).forEach((k) => tyreCorner(cv, t, k, carY, frontY, rearY, hot));
+/* The four tyres round a car seen from above, as BMW's own tyre widget (m_look.js, every car's), the cross's middle at my. */
+function tyreBlock(cv, t, my, hot) {
+    MLOOK.tyreBase(cv, t, my, false, mTools);
+    Object.keys(MLOOK.CORNERS).forEach((k) => { MLOOK.wheel(cv, t, k, my, hot, mTools); MLOOK.tyre(cv, t, k, my, hot, mTools); });
 }
 /* Tyre pressure & alerts: the four tyres; with an alert (a low tyre, the gearbox hot) its banner, the detail and the
  * BC button to dismiss it. */
 function drawTyres(cv, t, alert) {
-    const mx = 198;
+    const mx = MLOOK.MID.x;
     if (!alert) {
         const w = widgetParts('tyres', { tyres: t });
         w.base(cv);
@@ -885,11 +881,11 @@ function drawTyres(cv, t, alert) {
     }
     const red = alert.severity === 'red', col = red ? COL.red : COL.amber;
     glowAt(cv, mx, 242, 176, red ? [239, 68, 68] : [255, 179, 71], 44);
-    cv.roundRect(48, 92, 300, 40, 8, red ? [88, 16, 22, 232] : [78, 48, 10, 232]);
-    cv.strokeRoundRect(48, 92, 300, 40, 8, 2, red ? [239, 68, 68, 245] : [255, 179, 71, 245]);
+    cv.roundRect(mx - 150, 92, 300, 40, 8, red ? [88, 16, 22, 232] : [78, 48, 10, 232]);
+    cv.strokeRoundRect(mx - 150, 92, 300, 40, 8, 2, red ? [239, 68, 68, 245] : [255, 179, 71, 245]);
     const b = fitLine(cv, '!  ' + String(alert.title).toUpperCase(), 280, [20, 18, 16], 'bold');
     outlined(cv, b.text, mx, 120, b.size, red ? '#ffd6d6' : '#fff0c7', { font: 'bold', align: 'center' });
-    if (alert.kind === 'tyres') tyreBlock(cv, t, 154, 156, 260, red);
+    if (alert.kind === 'tyres') tyreBlock(cv, t, 246, red);
     else {
         outlined(cv, alert.hero || '--', mx, 236, 72, col, { font: 'num', align: 'center' });
         outlined(cv, alert.advice || '', mx, 300, 20, COL.soft, { font: 'label', align: 'center' });
@@ -947,18 +943,14 @@ function widgetParts(page, data) {
         } };
     }
     if (page === 'tyres') {
-        const t = d.tyres || {}, mx = 198, carY = 166, frontY = 168, rearY = 276, none = !Object.keys(t.bar || {}).length;
-        const parts = Object.keys(TYRE_CORNERS).map((k) => ({ id: k, rect: tyreRect(k, carY, frontY, rearY),
-            key: JSON.stringify([(t.bar || {})[k], (t.target || {})[k], (t.low || []).indexOf(k) >= 0, (t.temp || {})[k], t.unit ? t.unit.name : null]),
-            draw: (cv) => tyreCorner(cv, t, k, carY, frontY, rearY, false) }));
+        const t = d.tyres || {}, none = !Object.keys(t.bar || {}).length, keys = Object.keys(MLOOK.CORNERS), { x: mx, y: my } = MLOOK.MID;
+        const key = (k) => JSON.stringify([(t.bar || {})[k], (t.target || {})[k], (t.low || []).indexOf(k) >= 0, (t.temp || {})[k], t.unit ? t.unit.name : null]);
+        const parts = keys.map((k) => ({ id: k, rect: MLOOK.tyreRect(k, my), key: key(k), draw: (cv) => MLOOK.tyre(cv, t, k, my, false, mTools) }))
+            .concat(keys.map((k) => ({ id: k + 'wheel', rect: MLOOK.wheelRect(k, my), draw: (cv) => MLOOK.wheel(cv, t, k, my, false, mTools),
+                key: isNum((t.bar || {})[k]) + '/' + ((t.low || []).indexOf(k) >= 0) })));
         parts.push({ id: 'note', key: String(none), rect: { x: 0, y: 372, w: WIDGET_RECT.w, h: 36 },
             draw: (cv) => { if (none) outlined(cv, 'Updates once rolling', mx, 396, 17, COL.grey, { font: 'label', align: 'center' }); } });
-        return { key: 'tyres', parts, base: (cv) => {
-            glowAt(cv, mx, 244, 156, [56, 178, 246], 24);
-            outlined(cv, 'TYRE PRESSURE', mx, 114, 18, COL.grey, { font: 'bold', align: 'center' });
-            rule(cv, 56, 128, 284);
-            tyreCar(cv, carY);
-        } };
+        return { key: 'tyres/' + M + '/' + (t.unit ? t.unit.name : ''), parts, base: (cv) => { glowAt(cv, mx, my, 110, glowRgb(), 24); MLOOK.tyreBase(cv, t, my, true, mTools); } };
     }
     return null;
 }
@@ -982,8 +974,9 @@ function drawPower(cv, p) {
                 const k = clamp(q.d / q.w, 0, 1);
                 const outer = clamp(2 - q.d, 0, 1), inner = clamp(1 - (q.w - q.d), 0, 1), end = Math.max(clamp(1.5 - along, 0, 1), clamp(1.5 - rest, 0, 1));
                 const tick = q.d < 9 && [0.25, 0.5, 0.75].some((f) => Math.abs(q.t - f) * (BAND.bottom - BAND.top) < 1) ? 1 : 0;
-                const c = outer || end || tick ? [214, 226, 242, Math.round(240 * inside)]
-                    : inner ? [96, 116, 142, Math.round(160 * inside)]
+                const c = outer || end || tick ? (M ? [236, 228, 224] : [214, 226, 242]).concat(Math.round(240 * inside))
+                    : inner ? (M ? [140, 104, 98] : [96, 116, 142]).concat(Math.round(160 * inside))
+                        : M ? [Math.round(38 + 22 * (1 - k)), Math.round(22 + 12 * (1 - k)), Math.round(22 + 10 * (1 - k)), Math.round(205 * inside)]
                         : [Math.round(20 + 14 * (1 - k)), Math.round(28 + 18 * (1 - k)), Math.round(42 + 22 * (1 - k)), Math.round(205 * inside)];
                 cv.fillRect(x, y, 1, 1, c);
             }
@@ -1042,6 +1035,20 @@ function drawWidget(cv, page, data, alert) {
     else if (page === 'power') drawPower(cv, d.power || {});
 }
 
+/* Power & torque's fills: a step every GLIDE_MS toward the value, most of the way in GLIDE_TAU. */
+const GLIDE_MS = 40, GLIDE_TAU = 80;
+/* How many shades FullMap keeps drawn (_shade): the speed's for one to three digits, the widgets' */
+const SHADES = 7;
+/* Turned on: the panel's layers are made hidden with `preload`, so the display loads the panel's scene and their pixels
+ * go to it while BMW's widgets and the small map stay on; READY_MS after the scene is loaded (about 5 MB at the
+ * renderer's upload budget) they are shown together. REVEAL_MS after the renderer answers they are shown anyway. */
+const READY_MS = 900, REVEAL_MS = 3000;
+/* The fullscreen map asked for but not there (_why): after RETRY_MS (then the next, the last again and again) taken off
+ * the renderer whole and sent again. Working STEADY_MS, the tries count from the start. */
+const RETRY_MS = [20000, 30000, 60000, 120000, 300000], STEADY_MS = 60000;
+const speedWord = (v) => (isNum(v) ? String(Math.round(v)) : '--');
+/* the shades kept (_shade), also while the fullscreen map is off: turned on again, it is drawn sooner */
+const shades = new Map();
 class FullMap {
     constructor(o) {
         this.log = o.log;
@@ -1052,20 +1059,145 @@ class FullMap {
         this.at = {};
         this.wait = {};
         this.long = '';
+        // shown: the panel's layers are on screen, or asked to be (_reveal); onShown() is called then
+        this.shown = false;
+        this.onShown = o.onShown;
+        // what keeps it from the cluster: problem() for the page, onProblem() when that changes
+        this.onProblem = o.onProblem;
+        this.panel = null;      // the renderer's last word on the panel { state, holder, reason }
+        this.hosting = null;    // and on the map on it { state, reason, by }
+        this.bad = null;        // { why, wait, since, told }: not there now
+        this.tries = 0;
+        this.goodAt = 0;
         // after a reconnect the client sends every layer again itself
-        this.cr.on('ready', () => this._draw());
+        this.cr.on('ready', () => {
+            this.panel = this.hosting = null;
+            // a renderer or a cluster (iDrive 8) that loads nothing unseen: shown at once
+            if (!this.cr.preload || this.cr.backend === 'id8') this._reveal();
+            else if (!this.shown) this._revealIn('late', REVEAL_MS);
+            this._draw();
+            this._check();
+        });
+        this.cr.on('disconnected', () => { this.panel = this.hosting = null; this._check(); });
+        this.cr.on('hosting', (target, ev) => { if (target === 'map') { this.hosting = ev; this._check(); } });
+        this.cr.on('refused', (op, ref, reason) => {
+            this.log.warn('fullscreen map: ' + op + ' refused: ' + reason);
+            if (op === 'host') { this.hosting = { state: 'refused', reason }; this._check(); }
+        });
+        this.cr.on('target', (name, state, holder, reason) => {
+            if (name !== 'panel') return;
+            this.panel = { state, holder, reason: reason || '' };
+            // the panel is on screen (another app's, or ours turned off a moment ago): nothing of BMW's is left to keep
+            if (state === 'shown' || state === 'lingering') this._reveal();
+            else if (state === 'loaded') this._revealIn('loaded', READY_MS);
+            this._check();
+        });
+    }
+
+    /* Why the fullscreen map is not on the cluster: { why, wait }, wait: it comes back by itself (the renderer's own
+     * retry, or something of BMW's in its place), so nothing is sent again; null: it is there; undefined: not known. */
+    _why() {
+        const p = this.panel, h = this.hosting;
+        if (!this.connected || this.cr.quarantine) return undefined;
+        if (!this.cr.ready) return { why: 'The cluster renderer does not answer', wait: true };
+        if (!p) return undefined;
+        if (p.state !== 'shown' && p.state !== 'lingering') {
+            if (/locked|pop-up/.test(p.reason) || p.holder === 'stock') return { why: 'BMW shows its own screen on the cluster', wait: true };
+            if (p.state === 'unavailable') return { why: 'The cluster does not answer', wait: true };
+            if (p.holder === 'foreign') return { why: 'Another app has the cluster screen', wait: true };
+            return { why: 'The cluster did not show it (' + (p.reason || p.state) + ')', wait: false };
+        }
+        if (!h || h.state === 'live') return null;
+        return h.by ? { why: 'Another app has the map (' + h.by + ')', wait: true } : { why: 'The map did not go fullscreen (' + (h.reason || h.state) + ')', wait: false };
+    }
+
+    /* What the renderer said last, looked at: a problem starts or ends. */
+    _check() {
+        const w = this._why(), was = this.bad;
+        if (w === null) {
+            clearTimeout(this.wait.retry); delete this.wait.retry;
+            this.bad = null;
+            if (!this.goodAt) this.goodAt = Date.now();
+            if (was && was.told) {
+                this.log.info('fullscreen map: on the cluster' + (this.tries ? ' after try ' + this.tries : ''));
+                if (this.onProblem) this.onProblem();
+            }
+            return;
+        }
+        if (w && !was) {
+            if (this.goodAt && Date.now() - this.goodAt >= STEADY_MS) this.tries = 0;
+            this.goodAt = 0;
+            this.bad = Object.assign({ told: false }, w);
+        }
+        if (this.bad && !this.wait.retry) this.wait.retry = setTimeout(() => { delete this.wait.retry; this._overdue(); }, RETRY_MS[Math.min(this.tries, RETRY_MS.length - 1)]);
+    }
+
+    /* Not there for a RETRY_MS: said, and sent again where that can help. */
+    _overdue() {
+        const w = this._why(), b = this.bad;
+        if (w && b) {
+            const news = !b.told || !w.wait || w.why !== b.why;
+            Object.assign(b, w, { told: true });
+            if (!w.wait) this.tries++;
+            if (news) this.log.warn('fullscreen map: not on the cluster: ' + w.why + (w.wait ? '' : ', try ' + this.tries));
+            if (!w.wait) this._again();
+            if (news && this.onProblem) this.onProblem();
+        }
+        this._check();
+    }
+
+    /* Every layer and the connection made anew, as turned off and on. */
+    _again() {
+        const w = this.want, bad = this.bad;
+        this.close();
+        this.bad = bad;
+        this.update(w);
+        // the info bar back in its small place until it shows
+        if (this.onShown) this.onShown();
+    }
+
+    /* For the page: { why, wait, tries } once it is not there for a while; null. */
+    problem() { return this.bad && this.bad.told ? { why: this.bad.why, wait: !!this.bad.wait, tries: this.tries } : null; }
+
+    _revealIn(name, ms) {
+        if (!this.shown && !this.wait['reveal-' + name]) this.wait['reveal-' + name] = setTimeout(() => this._reveal(), ms);
+    }
+
+    /* The panel's layers made hidden (_panel), shown together. */
+    _reveal() {
+        ['reveal-late', 'reveal-loaded'].forEach((n) => { clearTimeout(this.wait[n]); delete this.wait[n]; });
+        if (this.shown) return;
+        this.shown = true;
+        Object.keys(this.layers).filter((n) => n !== 'cover').forEach((n) => this.cr.set(this.layers[n].ref, { visible: true }));
+        if (this.onShown) this.onShown();
+    }
+
+    /* A panel layer's options: hidden, its scene loaded, until _reveal. */
+    _panel(o) {
+        return Object.assign({ target: 'panel', klass: 'overlay' }, this.shown ? {} : { visible: false, preload: true }, o);
     }
 
     update(w) {
         this.want = w;
         // the map's bites (setting fullSigns) and its edge (Developer options): hosted again, every layer drawn again
         // (their shades follow the map's shape)
-        const g = mapGeom(w.signs, w.edge, w.bites);
+        // the M look: every layer made again (their places and colours differ), the page's kept drawings dropped
+        if (!!w.m !== M || !!w.m !== !!this.m) {
+            setM(w.m);
+            this._title('');
+            Object.keys(this.layers).filter((n) => n !== 'cover').forEach((n) => this._drop(n));
+            this.wlast = this.glow = null;
+        }
+        this.m = !!w.m;
+        // worked out again only when what it follows changed (asked several times a second)
+        const gi = JSON.stringify([w.cuts, w.edge, w.bites, !!w.m]);
+        if (this.geomIn !== gi) { this.geomIn = gi; this.geomOf = mapGeom(w.cuts, w.edge, w.bites, w.m); }
+        const g = this.geomOf;
         if (!this.geom || this.geom.key !== g.key) {
             if (this.geom) {
                 Object.keys(this.layers).forEach((n) => { this.layers[n].key = null; });
                 this.hosted = null;
-                if (this.log) this.log.info('fullscreen map: speed limit cut-out ' + (w.signs === false ? 'off' : 'on') + ', ' + g.code + ', ' + g.cuts);
+                if (this.log) this.log.info('fullscreen map: ' + (w.m ? 'M car, ' : '') + 'cut-outs without ' + (offBites(w.cuts).map((i) => i + 1).join() || 'none') + ', ' + g.code + ', ' + g.cuts);
             }
             this.geom = geom = g;
         }
@@ -1087,7 +1219,7 @@ class FullMap {
         const cv = titlePicture(text), px = Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length);
         this.titleRef = this.cr.asset({ target: 'panel', format: 'rgba8', w: cv.w, h: cv.h, sampling: 'bilinear' });
         this.cr.pixels(this.titleRef, null, px);
-        const ref = this.cr.effect(Object.assign({ target: 'panel', klass: 'overlay', z: 11, fs: titleFs(cv.w) }, TITLE_RECT));
+        const ref = this.cr.effect(this._panel(Object.assign({ z: 11, fs: titleFs(cv.w) }, TITLE_RECT)));
         this.cr.bind(ref, 'u_title', this.titleRef);
         this.cr.uniform(ref, 'u_from', [0]);
         if (cv.w > TITLE_W) this.cr.animate(ref, { property: 'uniform', name: 'u_from', keys: titleKeys(cv.w - TITLE_W), loop: true });
@@ -1102,9 +1234,9 @@ class FullMap {
         if (l && l.key === key) return l;
         if (!l) {
             if (!this._clearOf(name, rect)) return { key, now: null };
-            const ref = this.cr.image({ target: 'panel', klass: 'overlay', z: z === undefined ? 10 : z,
+            const ref = this.cr.image(this._panel({ z: z === undefined ? 10 : z,
                 x: rect.x, y: rect.y, w: rect.w, h: rect.h, iw: rect.iw || rect.w, ih: rect.ih || rect.h, fps: 25, sampling: 'nearest',
-                under_host: !!under });
+                under_host: !!under }));
             l = this.layers[name] = { ref, key: null };
         }
         l.key = key;
@@ -1123,6 +1255,22 @@ class FullMap {
         if (whole) this.cr.pixels(l.ref, null, px);
         count('full.' + name, whole ? px.length : box.w * box.h * 4);
         return l;
+    }
+
+    /* A shade (outlineShade, the costliest drawing here) worked out once: the last SHADES of them kept, for the speed
+     * going over 10 or 100 and back, and the widgets turned through. */
+    _shade(cv, key, draw) {
+        const k = (this.geom ? this.geom.key : '') + '/' + key, kept = shades;
+        let a = kept.get(k);
+        // black all over: how dark each pixel is says it all
+        if (a) { for (let i = 0; i < a.length; i++) cv.d[i * 4 + 3] = a[i]; } else {
+            draw();
+            a = new Uint8Array(cv.w * cv.h);
+            for (let i = 0; i < a.length; i++) a[i] = cv.d[i * 4 + 3];
+        }
+        kept.delete(k);
+        kept.set(k, a);
+        if (kept.size > SHADES) kept.delete(kept.keys().next().value);
     }
 
     /* A layer drawn at most hz a second: the last asked for when its turn comes; at once while it has none yet or its
@@ -1148,7 +1296,7 @@ class FullMap {
     }
 
     /* A band's fill and the drive's most: an effect layer over its empty band (bandFs), its uniforms sent when they
-     * change (the fill in steps of a pixel up the band). */
+     * change (the fill in steps of a pixel up the band). The fill glides to each new value (_glide). */
     _band(name, i, b) {
         const len = BAND.bottom - BAND.top, step = (v) => Math.round(v * len) / len;
         const f = isNum(b.v) && b.v > 0 && b.max > 0 ? step(clamp(b.v / b.max, 0, 1)) : 0;
@@ -1156,31 +1304,64 @@ class FullMap {
         let l = this.layers[name];
         if (!l) {
             const box = bandBox(i);
-            const ref = this.cr.effect({ target: 'panel', klass: 'overlay', z: 11, x: WIDGET_RECT.x + box.x, y: WIDGET_RECT.y + box.y, w: box.w, h: box.h, fs: bandFs(i) });
+            const ref = this.cr.effect(this._panel({ z: 11, x: WIDGET_RECT.x + box.x, y: WIDGET_RECT.y + box.y, w: box.w, h: box.h, fs: bandFs(i) }));
             l = this.layers[name] = { ref, key: null, u: {} };
         }
-        const u = { u_fill: [f], u_peak: [peak] };
-        Object.keys(u).forEach((k) => {
-            const v = u[k].join(' ');
-            if (l.u[k] !== v) { l.u[k] = v; this.cr.uniform(l.ref, k, u[k]); count('full.' + name, 0); }
-        });
+        this._uniform(name, 'u_peak', peak);
+        l.to = f;
+        if (l.now === undefined) { l.now = f; this._uniform(name, 'u_fill', f); } else if (l.now !== f && !this.gliding) {
+            this.glideAt = Date.now();
+            this.gliding = setInterval(() => this._glide(), GLIDE_MS);
+        }
     }
+    _uniform(name, k, v) {
+        const l = this.layers[name];
+        if (l.u[k] !== v) { l.u[k] = v; this.cr.uniform(l.ref, k, [v]); count('full.' + name, 0); }
+    }
+    /* The bands' fills a step nearer their values: every GLIDE_MS while one is on its way, a number a band sent, nothing drawn. */
+    _glide() {
+        const now = Date.now(), k = 1 - Math.exp(-(now - this.glideAt) / GLIDE_TAU), len = BAND.bottom - BAND.top;
+        this.glideAt = now;
+        const left = ['pbar0', 'pbar1'].filter((n) => {
+            const l = this.layers[n];
+            if (!l || l.now === l.to) return false;
+            l.now += (l.to - l.now) * k;
+            if (Math.abs(l.to - l.now) * len < 1) l.now = l.to;
+            this._uniform(n, 'u_fill', Math.round(l.now * len) / len);
+            return l.now !== l.to;
+        });
+        if (!left.length) this._glideEnd();
+    }
+    _glideEnd() { clearInterval(this.gliding); this.gliding = null; }
 
     /* The speed as text the renderer draws (speedFonts): its line and unit a picture drawn once a unit, the number two text
      * layers over it, the outline under the fill; each change of the number a message of a few bytes. */
     _speedText(w) {
         this._drop('speed');
-        this._layer('speedbase', SPEED_RECT, String(w.unit), (cv) => drawSpeedBase(cv, w), 10);
+        const at = M ? { x: MLOOK.SPEED_RECT.x + MLOOK.NUM_RIGHT - NUM_RIGHT, y: MLOOK.SPEED_RECT.y + MLOOK.BASE - BASE } : SPEED_RECT;
+        this._layer('speedbase', M ? MLOOK.SPEED_RECT : SPEED_RECT, String(w.unit), (cv) => drawSpeedBase(cv, w), 10);
         if (!this.speedFont) {
             const f = speedFonts();
             this.speedFont = { outline: this.cr.font(f.outline), fill: this.cr.font(f.fill) };
             count('full.speedfont', 2 * f.fill.pixels.length);
         }
-        const txt = isNum(w.speed) ? String(Math.round(w.speed)) : '--';
-        const rect = { target: 'panel', klass: 'overlay', x: SPEED_RECT.x, y: SPEED_RECT.y, w: NUM_RIGHT + SPEED_PAD, h: SPEED_RECT.h, max: 4, align: 'right' };
+        const txt = speedWord(w.speed);
+        const rect = { x: at.x, y: at.y, w: NUM_RIGHT + SPEED_PAD, h: SPEED_RECT.h, max: 4, align: 'right' };
         [['speedout', this.speedFont.outline, COL.outline.map((v) => v / 255), 11], ['speednum', this.speedFont.fill, [0.949, 0.961, 0.98, 1], 12]].forEach(([name, font, color, z]) => {
-            if (!this.layers[name] && this._clearOf(name, rect)) this.layers[name] = { ref: this.cr.text(Object.assign({ font, color, z, text: txt }, rect)), key: txt };
-            else if (this.layers[name].key !== txt) { this.layers[name].key = txt; this.cr.setText(this.layers[name].ref, txt); count('full.' + name, txt.length); }
+            if (!this.layers[name] && this._clearOf(name, rect)) this.layers[name] = { ref: this.cr.text(this._panel(Object.assign({ font, color, z, text: txt }, rect))), key: txt };
+        });
+        this.speed(w.speed);
+    }
+
+    /* The number alone, between updates: a message of a few bytes, and only when it changed. */
+    speed(v) {
+        const txt = speedWord(v);
+        ['speedout', 'speednum'].forEach((name) => {
+            const l = this.layers[name];
+            if (!l || l.key === txt || !this.cr.ready) return;
+            l.key = txt;
+            this.cr.setText(l.ref, txt);
+            count('full.' + name, txt.length);
         });
     }
 
@@ -1216,7 +1397,7 @@ class FullMap {
     _draw() {
         const w = this.want;
         if (!w || !this.connected) return;
-        const cam = !!w.cam;
+        const cam = !!w.cam, setup = M && !cam && w.setup ? w.setup : null;
         if (this.hosted !== (cam ? 'cam' : 'map')) {
             this.hosted = cam ? 'cam' : 'map';
             this.cr.host('panel', Object.assign({ target: 'map', feather: MAP_FEATHER }, this.geom.host, cam ? CAM_SRC : this.geom.src, this.geom.shape));
@@ -1225,27 +1406,33 @@ class FullMap {
             const ref = this.cr.effect(Object.assign({ target: 'map', klass: 'ambient', z: -1000, contend: 1, fs: COVER_FS }, COVER));
             this.layers.cover = { ref, key: null, u: {} };
         }
+        const dest = !cam && w.unit !== null && w.dest && (w.dest.arrival || w.dest.left || w.dest.dist) ? w.dest : null;
         // speed off: no number, no line over it and no shade under it. The shade's layer stays, drawn clear: the renderer
         // hosts the map only while a layer of this client is drawn over the host's rect (cluster-render compositor.cpp
         // host_eligibility), and without it the fullscreen map ends
-        if (w.unit === null) { this._drop('speed'); this._dropSpeedText(); this._layer('speedshade', SPEED_SHADE_RECT, 'clear', () => {}, 9); } else {
-            // as wide as the number: drawn again when its count of characters changes
-            const n = isNum(w.speed) ? String(Math.round(w.speed)).length : 2;
-            this._layer('speedshade', SPEED_SHADE_RECT, 'shade' + n, (cv) => outlineShade(cv, rectCells(SPEED_SHADE_RECT, [speedDark(n)]), undefined, SPEED_GLOW, SPEED_SHADE_RECT), 9);
+        // as wide as the number: drawn again when its count of characters changes
+        const n = w.unit === null ? 0 : isNum(w.speed) ? String(Math.round(w.speed)).length : 2, SR = M ? MLOOK.SHADE_RECT : SPEED_SHADE_RECT;
+        const dark = () => (M ? MLOOK.darks(n && MLOOK.SPEED_RECT.x + MLOOK.NUM_RIGHT - n * digitW(new Canvas(1, 1)), setup, dest) : [speedDark(n)]);
+        this._layer('speedshade', SR, n || setup ? 'shade' + n + (setup ? 'setup' : '') + (M && dest ? 'dest' : '') : 'clear', (cv) => {
+            if (n || setup) this._shade(cv, 'speed' + [n, !!setup, !!(M && dest)].join(), () => outlineShade(cv, rectCells(SR, dark()), undefined, SPEED_GLOW, SR));
+        }, 9);
+        if (setup) this._layer('setup', MLOOK.SETUP_RECT, JSON.stringify(setup), (cv) => MLOOK.setup(cv, setup, mTools), 11);
+        else this._drop('setup');
+        if (!n) { this._drop('speed'); this._dropSpeedText(); } else {
             if (this.cr.ready && this.cr.texts) this._speedText(w);
-            else { this._dropSpeedText(); this._paced('speed', SPEED_HZ, SPEED_RECT, JSON.stringify([isNum(w.speed) ? Math.round(w.speed) : null, w.unit]), '', (cv) => drawSpeed(cv, w)); }
+            else { this._dropSpeedText(); this._paced('speed', SPEED_HZ, M ? MLOOK.SPEED_RECT : SPEED_RECT, JSON.stringify([isNum(w.speed) ? Math.round(w.speed) : null, w.unit]), '', (cv) => drawSpeed(cv, w)); }
         }
         if (w.grid) this._layer('grid', GRID_RECT, 'grid', drawGrid, 60);
         else this._drop('grid');
         // the lines drawn on the Map editor page, shown (its Show on cluster)
         if (w.sketch && w.sketch.length) this._layer('sketch', GRID_RECT, w.sketchKey, (cv) => drawSketch(cv, w.sketch), 61);
         else this._drop('sketch');
-        const dest = !cam && w.unit !== null && w.dest && (w.dest.arrival || w.dest.left || w.dest.dist) ? w.dest : null;
-        if (dest) this._layer('dest', DEST_RECT, JSON.stringify(dest), (cv) => drawDest(cv, dest), 11);
+        if (dest) this._layer('dest', M ? MLOOK.DEST_RECT : DEST_RECT, JSON.stringify(dest), (cv) => drawDest(cv, dest), 11);
         else this._drop('dest');
-        const a = w.assist, an = dest ? 'assistup' : 'assist';
-        this._drop(dest ? 'assist' : 'assistup');
-        if (a && (a.cruise || a.limiter || a.wheel)) this._layer(an, dest ? ASSIST_UP : ASSIST_RECT, JSON.stringify(a), (cv) => drawAssist(cv, a), 11);
+        // under an M car's line there is always room for it
+        const a = w.assist, up = !!dest && !M, an = up ? 'assistup' : 'assist';
+        this._drop(up ? 'assist' : 'assistup');
+        if (a && (a.cruise || a.limiter || a.wheel)) this._layer(an, up ? ASSIST_UP : M ? MLOOK.ASSIST_RECT : ASSIST_RECT, JSON.stringify(a), (cv) => drawAssist(cv, a), 11);
         else this._drop(an);
         // under the map (cluster-render's under_host): black where the map fades out, never over it
         if (w.hideLogo) this._layer('logo', LOGO_RECT, '1', drawLogoCover, 8, true);
@@ -1289,7 +1476,7 @@ class FullMap {
                 this.glow = { cv: this.drawn, sk, gk, g, key: cellsKey(g) };
             }
             const g = this.glow.g;
-            this._layer('wshade', WIDGET_SHADE_RECT, this.glow.key, (cv) => outlineShade(cv, g, SHADE_TOP - WIDGET_SHADE_RECT.y, undefined, WIDGET_SHADE_RECT), 9);
+            this._layer('wshade', WIDGET_SHADE_RECT, this.glow.key, (cv) => this._shade(cv, 'w' + this.glow.key, () => outlineShade(cv, g, SHADE_TOP - WIDGET_SHADE_RECT.y, undefined, WIDGET_SHADE_RECT)), 9);
         } else this._drop('wshade');
         // Power & torque's bars and values, between the page's draws
         const pw = page === 'power' && w.widget && w.widget.power;
@@ -1310,20 +1497,22 @@ class FullMap {
     close() {
         Object.keys(this.wait).forEach((n) => clearTimeout(this.wait[n]));
         this.wait = {};
+        this._glideEnd();
         if (this.connected) {
             if (this.hosted) this.cr.unhost('map');
             this._title('');
             Object.keys(this.layers).forEach((n) => this._drop(n));
+            if (this.speedFont) [this.speedFont.outline, this.speedFont.fill].forEach((f) => this.cr.drop(f));
             this.cr.close();
         }
         this.hosted = false;
         this.layers = {};
         this.speedFont = this.titleRef = null;
         this.long = '';
-        this.connected = false;
-        this.want = null;
+        this.connected = this.shown = false;
+        this.want = this.panel = this.hosting = this.bad = null;
     }
 }
 
-module.exports = { TITLE_RECT, TITLE_W, titleKeys, titlePicture, shadeShape, widgetParts, copyRect, CCM_WINDOW, speedDark, changedBox, boxPixels, KEEP_OUT, GEAR_WIN, keepOutOf, GRID_RECT, WIDGET_SHADE_RECT, SPEED_SHADE_RECT, FullMap, glowCells, cellsKey, outlineShade, mapFade, WIDGETS, W, H, MAP_HOST, MAP_SRC, MAP_FEATHER, MAP_SHAPE, mapGeom, SIGN_BITES, edgeCode, bitesCode, roundLine, drawSketch, cleanBites, DEFAULT_BITES, BITES, MAP_FEATURES, LINE, BAND, BANDS, bandAt, bandBox, bandFs, rimX, drawPowerValues, powerBars, drawAssist, drawDest, DEST_RECT, ASSIST_UP, speedFonts, drawSpeedBase, drawTrip, ASSIST_RECT, POWER_VALUES, SPEED_RECT, CORNER_RECT, SOC_RECT, LOGO_RECT, LOGO_CORE, LOGO_SLANT, WIDGET_RECT, TIMELINE, drawSpeed,
-    drawCorner, drawLogoCover, MLOGO_RECT, drawSoc, drawWidget, shade, drawTimeline, drawMedia, drawTyres, drawTrip, drawPower };
+module.exports = { rectCells, SPEED_GLOW, READY_MS, REVEAL_MS, RETRY_MS, TITLE_RECT, TITLE_W, titleKeys, titlePicture, shadeShape, widgetParts, copyRect, CCM_WINDOW, speedDark, changedBox, boxPixels, KEEP_OUT, GEAR_WIN, keepOutOf, GRID_RECT, WIDGET_SHADE_RECT, SPEED_SHADE_RECT, FullMap, glowCells, cellsKey, outlineShade, mapFade, WIDGETS, W, H, MAP_HOST, MAP_SRC, MAP_FEATHER, MAP_SHAPE, mapGeom, LIMIT_BITES, EDRIVE_BITES, offBites, defaultBites, setM, edgeCode, bitesCode, roundLine, drawSketch, cleanBites, DEFAULT_BITES, BITES, MAP_FEATURES, LINE, BAND, BANDS, bandAt, bandBox, bandFs, rimX, drawPowerValues, powerBars, drawAssist, drawDest, DEST_RECT, ASSIST_UP, speedFonts, drawSpeedBase, drawTrip, ASSIST_RECT, POWER_VALUES, SPEED_RECT, CORNER_RECT, SOC_RECT, LOGO_RECT, LOGO_CORE, LOGO_SLANT, WIDGET_RECT, TIMELINE, drawSpeed,
+    drawCorner, drawLogoCover, MLOGO_RECT, MLOGO_H, drawSoc, drawWidget, shade, drawTimeline, drawMedia, drawTyres, drawTrip, drawPower };

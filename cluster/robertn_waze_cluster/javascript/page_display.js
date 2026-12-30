@@ -10,7 +10,7 @@
  * displayPage(o): o { ctx, b (main.js background()), look, changed, blink() (a turn signal's beat), words (main.js's
  * lists of words) } -> { draw(cv, th), scroll(dy, at), focus(key), open(which, tab) }
  */
-const G = require('./kit/gauges');
+const G = require('./kit/gauges'), K = require('./kit/look');
 const { withAlpha } = require('./kit/canvas');
 const { t } = require('./i18n.js');
 const PANEL = require('./cluster_panel.js');
@@ -19,6 +19,8 @@ const { HUD_SIZE_STEPS } = require('./waze_cluster_control.js');
 const { arrowRect, gearRect, dataRect, drawArrow, drawData, drawGear, drawLight, HUD_W, HUD_H, ARROW, GREEN, SPEED_RECT } = require('./hud_overlay.js');
 
 /* The left column, the right one (px of the page). */
+/* The cluster's black, its ends fading into the page. */
+const DARK = ['#00000000','#000000a0','#000000e8','#000000','#000000','#000000','#000000','#000000','#000000','#000000','#000000e8','#000000a0','#00000000'];
 const LX = 24, LW = 952, RX = 1000, RW = 576, TOP = 40, TITLE_H = 52, ROW0 = 98, ROW = 76, GAP = 8.5, DOCK_H = 104;
 /* The cluster in its own px; scaled into the picture. */
 const CW = 1920, CH = 600;
@@ -28,6 +30,8 @@ const TABS = {
     hud: [['map', 'map', 'Map'], ['place', 'place', 'Position'], ['drive', 'drive', 'Driving'], ['bar', 'bar', 'Readings'], ['alerts', 'alert', 'Alerts']]
 };
 const FULL_ICON = { fullMedia: 'music', fullTyres: 'tyre', fullTrip: 'fuel', fullPower: 'bolt' };
+/* The cut-outs in the fullscreen map: [setting, icon, words]. */
+const CUTS = [['fullSigns', 'limit', 'Speed limit'], ['fullEdrive', 'bolt', 'eDRIVE / READY']];
 const LOGO_COLS = 4, TILE_COLS = 3, TILE_H = 74, TILE_GAP = 8;
 
 module.exports = function displayPage(o) {
@@ -36,7 +40,7 @@ module.exports = function displayPage(o) {
     const { SWITCH_NOTE, READING_NOTE, SPEED_CHOICES, SPEED_WORDS, CARD_CHOICES, CARD_WORDS, COLOUR_CHOICES, COLOUR_WORDS, HUD_ITEMS, FULL_ITEMS, EXPLAIN, gearText, fullItemOn } = words;
     let which = 'cluster';                         // the display shown
     const tab = { cluster: 'map', hud: 'map' };    // its part
-    let sub = null;                                // a list of its own over the right column: 'pages', 'logo'
+    let sub = null;                                // a list of its own over the right column: 'pages', 'logo', 'cuts'
     let logoTab = null;                            // the logos' group looked at; null: the chosen logo's
     let hl = null;                                 // the target the controller is on, 'sw-...' or 'reading-...'
     const scroll = { at: 0, max: 0, y0: 0, y1: 0, rowOf: {} };
@@ -47,6 +51,9 @@ module.exports = function displayPage(o) {
     const fullSpeedNow = () => (SPEED_CHOICES.indexOf(settings.get('fullSpeed')) >= 0 ? settings.get('fullSpeed') : 'kmh');
     const logoNow = () => (mLogo.isLogo(settings.get('fullLogo')) ? settings.get('fullLogo') : 'off');
     const fullOn = () => settings.get('clusterFull') === true;
+    const mLook = () => settings.get('mLook') === true;
+    // an M car's own too
+    const widgets = () => FULL_ITEMS.map(([, key, text]) => [key, FULL_ICON[key], text]).concat(mLook() ? [['mSetup', 'drive', 'M setup']] : []);
     const hudOnNow = () => settings.get('hudOn') !== false;
     const go = (id) => { tab[which] = id; sub = null; scroll.at = 0; changed(); };
     const show = (id) => { if (which === id) return; which = id; sub = null; scroll.at = 0; changed(); };
@@ -88,11 +95,11 @@ module.exports = function displayPage(o) {
         const mapA = L.glide('map-on', on ? 1 : 0.14, 300), lit = (id) => L.glide('lit-' + id, part === id ? 1 : 0.7, 260);
         const dark = ctl.mapColours() !== 'day' || ctl.mapColours() === null, light = L.glide('light', dark ? 0 : 1, 300);
         const mapLit = part === 'map' || part === 'full' ? 1 : 0.72;
-        cv.roundRect(x, y, w, h, 26, '#000000');
+        cv.rampRect(x - 10, y, w + 20, h, 0, DARK);
         // the map: between the dials, or under all of it
         const mw = 1000 * k, mh = h, both = (fn) => { if (light < 1) L.at(cv, 1, () => fn(false)); if (light > 0) L.at(cv, light, () => fn(true)); };
         if (full < 1) L.at(cv, mapA * mapLit * (1 - full), () => both((li) => cv.blit(L.mapLayer(cv, mw, mh, { fade: 0.2, light: li }), X(CW / 2) - mw / 2, y)));
-        if (full > 0) L.at(cv, mapA * mapLit * full, () => both((li) => cv.blit(L.mapLayer(cv, w, h, { fade: 0.05, light: li, r: 26, behind: th.bg }), x, y)));
+        if (full > 0) L.at(cv, mapA * mapLit * full, () => both((li) => cv.blit(L.mapLayer(cv, w, h, { fade: 0.1, light: li }), x, y)));
         // the dials: the car's own speed, and its gear over the engine speed
         const mph = settings.get('fullSpeed') === 'mph', kmh = G.isNum(d.speed) ? d.speed / (mph ? 1.609344 : 1) : null, g = gearNow();
         const showSpeed = !fullOn() || fullSpeedNow() !== 'off';
@@ -112,7 +119,7 @@ module.exports = function displayPage(o) {
                     });
                 }
                 const logo = logoNow(), top = ctl.turnCard() === 'top';
-                if (logo !== 'off' && !top && part !== 'alerts') mLogo.drawShapes(cv, logo, X(CW / 2), Y(52), 44 * k);
+                if (logo !== 'off' && !top && part !== 'alerts') mLogo.drawShapes(cv, logo, X(CW / 2), Y(52), 32 * k);
             });
         }
         // BMW's roundel, while it isn't hidden
@@ -158,14 +165,14 @@ module.exports = function displayPage(o) {
                 cv.strokeRoundRect(cx, cy, cw, ch, 8 * k, 2, '#ffffff55');
             }
         }
-        cv.strokeRoundRect(x, y, w, h, 26, 1, '#ffffff24');
+        K.ramp(cv, x, y, w, 1, K.R.pale, 0.35); K.ramp(cv, x, y + h - 1, w, 1, K.R.pale, 0.5);
     };
     /* hud_overlay's traffic light drawn at x, y, k its scale. */
     const lampPen = (cv, x, y, k) => Object.assign(PANEL.scaled(cv, x, y, k), { circle: (a, c, r, col) => cv.circle(x + a * k, y + c * k, r * k, col) });
     /* The road through the windscreen with the HUD over it, as its settings have it. */
     const hudScene = (cv, th, x, y, w, h) => {
         const S = th.sel || th.accent, part = tab.hud, k = Math.min(h / HUD_H, w / HUD_W), ox = x + (w - HUD_W * k) / 2, oy = y + (h - HUD_H * k) / 2;
-        cv.blit(L.roadLayer(cv, w, h, 26, th.bg), x, y);
+        cv.blit(L.roadLayer(cv, w, h), x, y);
         const m0 = mapNow(), m = { x: L.glide('hx', m0.x), y: L.glide('hy', m0.y), w: m0.w, h: m0.h };
         const on = ctl.hudOn() === true, ours = hudOnNow(), br = (ctl.hudBrightness() || 100) / 100;
         const lit = (id) => L.glide('hlit-' + id, part === id ? 1 : 0.5, 260);
@@ -185,7 +192,7 @@ module.exports = function displayPage(o) {
                     });
                 }
                 const g = gearRect();
-                if (settings.get('hudGear')) drawGear(cv, gearNow() || gearText(car.data()) || 'D', { k, x: ox + g.x * k, y: oy + g.y * k });
+                if (settings.get('hudGear') && !mLook()) drawGear(cv, gearNow() || gearText(car.data()) || 'D', { k, x: ox + g.x * k, y: oy + g.y * k });
                 if (settings.get('realSpeed')) {
                     const v = real().speed, sp = G.isNum(v) ? Math.round(v / (settings.get('fullSpeed') === 'mph' ? 1.609344 : 1)) : null;
                     cv.text(sp === null ? '--' : String(sp), ox + (SPEED_RECT.x + SPEED_RECT.w) * k, oy + (SPEED_RECT.y + SPEED_RECT.h - 8) * k, 40 * k, '#f2f5f8', { font: 'bold', align: 'right', literal: true });
@@ -195,7 +202,7 @@ module.exports = function displayPage(o) {
             if (dr) L.at(cv, lit('bar'), () => drawData(cv, ox + dr.x * k, oy + dr.y * k, dr.w * k, dataNow(true), k));
             if (part === 'alerts' && settings.get('greenLightHud')) drawLight(lampPen(cv, ox + (m.x + m.w + 24) * k, oy + m.y * k, k), 44, 112, { colour: 'green', go: true });
         }
-        cv.strokeRoundRect(x, y, w, h, 26, 1, '#ffffff24');
+        K.ramp(cv, x, y, w, 1, K.R.pale, 0.35); K.ramp(cv, x, y + h - 1, w, 1, K.R.pale, 0.5);
     };
 
     /* ---- the right column ---- */
@@ -205,10 +212,10 @@ module.exports = function displayPage(o) {
         note: note ? { text: note, color: noteColor } : null, right: (xr, cy) => { L.toggle(cv, th, xr, cy, !!on, key, off); return 72; } }, i);
     const nextRow = (cv, th, i, key, icon, text, value, run, off) => L.row(cv, th, RX, rowY(i), RW, ROW, { icon, name: text, off, key: 'sw-' + key, run,
         right: (xr, cy) => {
-            const c = off ? withAlpha(th.dim, 0.5) : th.dim;
+            const c = off ? K.white(0.3) : K.SOFT;
             L.next(cv, xr - 4, cy, c);
-            cv.text(value, xr - 28, cy + 7, 20, c, { font: 'bold', align: 'right' });
-            return 28 + cv.textWidth(value, 20, { font: 'bold' });
+            cv.text(value, xr - 28, cy + 8, 23, c, { font: 'bold', align: 'right' });
+            return 28 + cv.textWidth(value, 23, { font: 'bold' });
         } }, i);
     const cycle = (list, now, set) => () => set(list[(list.indexOf(now) + 1) % list.length]);
     const title = (cv, th, s, toggle, back) => L.title(cv, th, RX, TOP, RW, TITLE_H, s, toggle, back);
@@ -224,8 +231,9 @@ module.exports = function displayPage(o) {
             i++;
         }
         const guide = ctl.hideGuidance();
-        sw(cv, th, i++, 'guide', 'roundel', t('Hide logo on the cluster'), guide, () => ctl.toggleGuidance(), ctl.guidanceUnavailable() || guide === null);
+        sw(cv, th, i++, 'guide', 'roundel', t('Hide logo on the cluster'), guide, () => ctl.toggleGuidance(), !ctl.canToggleGuidance());
         if (ctl.sameView() !== null) sw(cv, th, i++, 'sameView', 'two', ctl.sameViewText(), ctl.sameView(), () => ctl.toggleSameView(), false, ctl.sameViewDroppedText() || null);
+        sw(cv, th, i, 'mLook', 'car', t('M car'), mLook(), () => settings.set('mLook', !mLook()), false);
     };
     const clusterCard = (cv, th, B) => {
         const now = ctl.turnCard(), off = now === null, list = cardList();
@@ -236,23 +244,23 @@ module.exports = function displayPage(o) {
             const w = wide ? RW : tw;
             L.tile(cv, th, x, y, w, th2, { key: 'card-' + v, on: now === v, off, n: true, run: pick(v), draw: (tx, ty) => {
                 const pw = w - 28, ph = th2 - 58, px = tx + 14, py = ty + 14;
-                cv.blit(L.mapLayer(cv, pw, ph, { r: 12, behind: '#191b1f' }), px, py);
+                cv.blit(L.mapLayer(cv, pw, ph, {}), px, py);
                 const cw = Math.min(pw * 0.62, 190), ch = cw * 0.2;
                 if (v === 'top') turnCard(cv, px + (pw - cw) / 2, py + 8, cw, '#ffffff66');
                 else if (v === 'bottom') turnCard(cv, px + (pw - cw) / 2, py + ph - ch - 8, cw, '#ffffff66');
                 else if (v === 'off') { cv.roundRect(px + pw - 108, py + 10, 98, 30, 7, '#22262e'); L.icon(cv, 'turn', px + pw - 90, py + 25, 18, '#ffffff'); cv.roundRect(px + pw - 72, py + 21, 50, 7, 3, '#ffffff'); } else {
                     cv.roundRect(px + 10, py + 10, 108, 46, 9, '#1f63e0'); L.icon(cv, 'turn', px + 32, py + 33, 24, '#ffffff'); cv.roundRect(px + 54, py + 23, 52, 7, 3, '#ffffff'); cv.roundRect(px + 54, py + 37, 34, 5, 2, '#ffffffa0');
                 }
-                L.words(cv, v === 'off' ? 'BMW' : t(CARD_WORDS[v]), tx + w / 2, ty + th2 - 17, 20, w - 24, th.text, { font: 'bold', align: 'center' });
+                L.words(cv, v === 'off' ? 'BMW' : t(CARD_WORDS[v]), tx + w / 2, ty + th2 - 16, 23, w - 24, th.text, { font: 'bold', align: 'center' });
             } }, i);
         });
         L.tile(cv, th, RX, B - noneH, RW, noneH, { key: 'card-none', on: now === 'none', off, n: true, run: pick('none'),
-            draw: (tx, ty) => cv.text(t(CARD_WORDS.none), tx + RW / 2, ty + noneH / 2 + 7, 20, th.text, { font: 'bold', align: 'center' }) }, 4);
+            draw: (tx, ty) => cv.text(t(CARD_WORDS.none), tx + RW / 2, ty + noneH / 2 + 8, 23, th.text, { font: 'bold', align: 'center' }) }, 4);
     };
     const cardNote = () => (ctl.renderStatus && ctl.turnCard() === null ? t('Update Waze on cluster') : ctl.turnCardHint() || null);
 
     const READING_ICON = { power: 'bolt', kw: 'bolt', soc: 'bolt', ev: 'bolt', oil: 'temp', coolant: 'temp', gearbox: 'temp', boost: 'drive', rpm: 'drive', torque: 'drive', speed: 'drive', tyres: 'tyre',
-        fuel: 'fuel', clock: 'clock', drive: 'clock', gear: 'gear' };
+        fuel: 'fuel', clock: 'clock', drive: 'clock', gear: 'gear', turbo: 'clock' };
     /* A reading's value now, as [words, unit]. */
     const valueOf = (k) => {
         if (which === 'hud') { const it = dataNow(true, [k])[0]; return it && it.text !== '' ? it.text + (k === 'kw' ? ' kW' : '') : '--'; }
@@ -284,12 +292,12 @@ module.exports = function displayPage(o) {
             if (y + TILE_H > ROW0 - 6 && y < y1 + 6) {
                 L.tile(cv, th, x, y, w, TILE_H, { key: 'reading-' + k, on: !!n, n, off: off || (none && !n), own: true, draw: (tx, ty) => {
                     const v = none ? '--' : valueOf(k);
-                    L.icon(cv, READING_ICON[k] || 'drive', tx + 24, ty + 25, 22, withAlpha('#ffffff', 0.75));
-                    L.words(cv, v, tx + 44, ty + 33, 22, w - 44 - (n ? 40 : 12), v === '--' ? th.dim : '#ffffff', { font: 'bold', literal: true }, 14);
-                    L.words(cv, asName(t(text)), tx + 13, ty + 60, 16, w - 24, th.dim, null, 12);
+                    L.icon(cv, READING_ICON[k] || 'drive', tx + 26, ty + 25, 24, withAlpha('#ffffff', 0.8));
+                    L.words(cv, v, tx + 46, ty + 34, 26, w - 44 - (n ? 40 : 12), v === '--' ? th.dim : '#ffffff', { font: 'bold', literal: true }, 14);
+                    L.words(cv, asName(t(text)), tx + 14, ty + 62, 19, w - 24, n ? '#ffffff' : K.SOFT, null, 14);
                 } }, row);
             }
-            L.target(cv, x, t0, w, t1 - t0, run, 'reading-' + k, 20);
+            L.target(cv, x, t0, w, t1 - t0, run, 'reading-' + k);
         });
         if (scroll.max) {
             cv.noclip();
@@ -310,18 +318,24 @@ module.exports = function displayPage(o) {
             settings.set('clusterFull', !on);
             if (!on && !settings.get('_fullInit')) { FULL_ITEMS.forEach(([, key]) => settings.set(key, true)); settings.set('_fullInit', 1); }
         } });
-        const n = FULL_ITEMS.filter(([, key]) => fullItemOn(settings, key)).length, speed = fullSpeedNow(), logo = logoNow();
-        nextRow(cv, th, 0, 'pages', 'list', t('Widgets'), n + ' / ' + FULL_ITEMS.length, () => { sub = 'pages'; L.lead('sw-' + FULL_ITEMS[0][1]); changed(); }, off);
+        const all = widgets(), n = all.filter(([key]) => fullItemOn(settings, key)).length, speed = fullSpeedNow(), logo = logoNow();
+        nextRow(cv, th, 0, 'pages', 'list', t('Widgets'), n + ' / ' + all.length, () => { sub = 'pages'; L.lead('sw-' + all[0][0]); changed(); }, off);
         L.row(cv, th, RX, rowY(1), RW, ROW, { icon: 'drive', name: t('Speed'), off, key: 'sw-fullSpeed', run: cycle(SPEED_CHOICES, speed, (v) => settings.set('fullSpeed', v)),
             right: (xr, cy) => L.choice(cv, th, xr, cy, SPEED_CHOICES.map((c) => [c, t(SPEED_WORDS[c])]), speed, 'fullSpeed', off) }, 1);
         sw(cv, th, 2, 'fullCorner', 'temp', t('Oil and coolant'), settings.get('fullCorner') !== false, () => settings.set('fullCorner', settings.get('fullCorner') === false), off);
         nextRow(cv, th, 3, 'fullLogo', 'logo', t('Logo'), mLogo.WORDS[logo], () => { sub = 'logo'; logoTab = null; L.lead('logo-' + logo); changed(); }, off);
-        sw(cv, th, 4, 'fullSigns', 'size', t('Speed limit and eDRIVE cut-outs'), settings.get('fullSigns') !== false, () => settings.set('fullSigns', settings.get('fullSigns') === false), off);
+        // an M car's cluster has no eDRIVE: its speed limit's alone
+        if (mLook()) sw(cv, th, 4, 'fullSigns', 'size', t('Speed limit cut-out'), fullItemOn(settings, 'fullSigns'), flip('fullSigns'), off);
+        else nextRow(cv, th, 4, 'cuts', 'size', t('Cut-outs'), CUTS.filter(([key]) => fullItemOn(settings, key)).length + ' / ' + CUTS.length, () => { sub = 'cuts'; L.lead('sw-' + CUTS[0][0]); changed(); }, off);
     };
-    const back = () => { L.lead(sub === 'logo' ? 'sw-fullLogo' : 'sw-pages'); sub = null; changed(); };
+    const back = () => { L.lead(sub === 'logo' ? 'sw-fullLogo' : 'sw-' + sub); sub = null; changed(); };
     const fullPages = (cv, th) => {
         title(cv, th, t('Widgets'), null, back);
-        FULL_ITEMS.forEach(([, key, text], i) => sw(cv, th, i, key, FULL_ICON[key], t(text), fullItemOn(settings, key), flip(key), false));
+        widgets().forEach(([key, icon, text], i) => sw(cv, th, i, key, icon, t(text), fullItemOn(settings, key), flip(key), false));
+    };
+    const cutouts = (cv, th) => {
+        title(cv, th, t('Cut-outs'), null, back);
+        CUTS.forEach(([key, icon, text], i) => sw(cv, th, i, key, icon, t(text), fullItemOn(settings, key), flip(key), false));
     };
     const logos = (cv, th, B) => {
         const now = logoNow(), groups = mLogo.GROUPS, gap = 7, y0 = ROW0 + 60, S = th.sel || th.accent;
@@ -331,11 +345,10 @@ module.exports = function displayPage(o) {
         const rows = Math.ceil((Math.max(...groups.map((g) => g[1].length)) + 1) / LOGO_COLS), w = (RW - (LOGO_COLS - 1) * gap) / LOGO_COLS, h = (B - y0 + gap) / rows - gap;
         [['off']].concat(groups[at][1]).forEach(([id], i) => {
             const x = RX + (i % LOGO_COLS) * (w + gap), y = y0 + Math.floor(i / LOGO_COLS) * (h + gap), on = id === now;
-            cv.roundRect(x, y, w, h, 12, '#ffffff10');
-            cv.strokeRoundRect(x, y, w, h, 12, on ? 3 : 1, on ? S : '#ffffff18');
-            if (id === 'off') cv.text(t('Off'), x + w / 2, y + h / 2 + 7, 19, '#ffffff', { font: 'bold', align: 'center' });
-            else mLogo.drawShapes(cv, id, x + w / 2, y + h / 2, 19);
-            L.target(cv, x, y, w, h, () => settings.set('fullLogo', id), 'logo-' + id, 12);
+            if (on) K.blade(cv, x, y, w, h, 1, 0); else K.tile(cv, x, y, w, h);
+            if (id === 'off') cv.text(t('Off'), x + w / 2, y + h / 2 + 8, 23, '#ffffff', { font: 'bold', align: 'center' });
+            else mLogo.drawShapes(cv, id, x + w / 2, y + h / 2, 17, w - 16);
+            L.target(cv, x, y, w, h, () => settings.set('fullLogo', id), 'logo-' + id);
         });
     };
     const clusterAlerts = (cv, th) => {
@@ -344,6 +357,7 @@ module.exports = function displayPage(o) {
         const ready = ctl.sideReady(), tvOn = tv.enabled();
         sw(cv, th, 1, 'sideView', 'camera', t('Side view'), settings.get('sideView') === true && !tvOn, () => { settings.set('sideViewNone', false); flip('sideView')(); }, tvOn || !ready,
             !ready ? t('Update Waze on cluster') : tvOn ? t('Off while Turn View is on') : settings.get('sideViewNone') === true ? t('No side camera given') : null);
+        sw(cv, th, 2, 'fullCalls', 'phone', t('Keep map during calls'), settings.get('fullCalls') === true, () => settings.set('fullCalls', settings.get('fullCalls') !== true), !fullOn());
     };
 
     /* a HUD switch, by its setting */
@@ -366,21 +380,20 @@ module.exports = function displayPage(o) {
             ctl.canChangeHudBrightness(-1) ? () => ctl.stepHudBrightness(-1) : null, ctl.canChangeHudBrightness(1) ? () => ctl.stepHudBrightness(1) : null, 'bright', 110) }, 1);
         L.come(cv, 2, (dy) => {
             const y = rowY(2) + dy, h = B - rowY(2), bw = 92, bh = (h - 44) / 3, cx = RX + RW - 24 - bw * 1.5 - 10, y0 = y + 12;
-            L.panel(cv, RX, y, RW, h, 22);
+            L.panel(cv, RX, y, RW, h);
             const move = (dir, c, r) => L.button(cv, th, cx - bw / 2 + c * (bw + 10), y0 + r * (bh + 10), bw, bh, dir, () => ctl.moveHud(dir), { glyph: dir, busy: !ctl.canMoveHud(dir), key: 'move-' + dir });
             move('up', 0, 0);
             move('left', -1, 1);
             L.button(cv, th, cx - bw / 2, y0 + bh + 10, bw, bh, 'o', () => ctl.centreHud(), { glyph: 'centre', busy: !ctl.canCentreHud(), key: 'centre' });
             move('right', 1, 1);
             move('down', 0, 2);
-            cv.roundRect(RX + 14, y + h / 2 - 58, 48, 48, 15, '#ffffff18');
             L.icon(cv, 'place', RX + 38, y + h / 2 - 34, 26, '#ffffff');
-            L.wrap(cv, ctl.hudPositionText().replace(/^[^:：]*[:：]\s*/, ''), 19, 190).slice(0, 3).forEach((s, i) => cv.text(s, RX + 16, y + h / 2 + 22 + i * 26, 19, th.dim, { font: 'label' }));
+            L.wrap(cv, ctl.hudPositionText().replace(/^[^:：]*[:：]\s*/, ''), 21, 200).slice(0, 3).forEach((s, i) => cv.text(s, RX + 16, y + h / 2 + 22 + i * 26, 21, K.SOFT, { font: 'label' }));
         });
     };
     const hudDrive = (cv, th) => {
         title(cv, th, t('Driving'));
-        [['hudOn', 'full'], ['hudTurn', 'turn'], ['hudGear', 'gear'], ['realSpeed', 'drive']].forEach(([key, icon], i) => hudSw(cv, th, i, key, icon));
+        [['hudOn', 'full'], ['hudTurn', 'turn'], ['hudGear', 'gear'], ['realSpeed', 'drive']].filter(([key]) => key !== 'hudGear' || !mLook()).forEach(([key, icon], i) => hudSw(cv, th, i, key, icon));
     };
     const hudAlerts = (cv, th) => {
         title(cv, th, t('Alerts'));
@@ -392,8 +405,8 @@ module.exports = function displayPage(o) {
     const said = () => {
         const part = tab[which];
         if (hl && /^reading-/.test(hl)) {
-            const k = hl.slice(8);
-            return hasData(which, k) === false ? t('Not sent by this car') : t(READING_NOTE[which === 'hud' && k === 'power' ? 'hudPower' : k] || '');
+            const k = hl.slice(8), note = which === 'hud' && k === 'power' ? 'hudPower' : k === 'gear' && mLook() ? 'gearM' : k;
+            return hasData(which, k) === false ? t('Not sent by this car') : t(READING_NOTE[note] || '');
         }
         if (hl && /^card-/.test(hl)) return t(EXPLAIN['turnCard:' + hl.slice(5)] || '');
         if (hl && /^sw-/.test(hl)) {
@@ -414,20 +427,20 @@ module.exports = function displayPage(o) {
             if (hud) {
                 L.sides(cv, th, LX, TOP, 400, 46, [['cluster', t('Cluster')], ['hud', t('Head-up display')]], which, show, 'display');
                 const s = which === 'cluster' ? ctl.mapText() : ctl.hudText();
-                L.words(cv, s, LX + LW - 10, TOP + 30, 18, LW - 440, th.dim, { align: 'right' });
+                L.words(cv, s, LX + LW - 10, TOP + 31, 21, LW - 440, K.SOFT, { align: 'right' });
             }
             (which === 'cluster' ? clusterScene : hudScene)(cv, th, LX, y0, LW, h);
             const s = said();
             if (s) {
-                const lines = L.wrap(cv, s, 19, LW - 56).slice(0, 3), sh = lines.length * 26 + 22;
-                cv.card(LX + 10, y0 + h - sh - 10, LW - 20, sh, 18, [[0, '#14171ef2'], [1, '#0b0d12f2']]);
-                cv.strokeRoundRect(LX + 10, y0 + h - sh - 10, LW - 20, sh, 18, 1, '#ffffff24');
-                lines.forEach((l, i) => cv.text(l, LX + 30, y0 + h - sh + 18 + i * 26, 19, '#ffffff', { font: 'label' }));
+                const lines = L.wrap(cv, s, 23, LW - 56).slice(0, 3), sh = lines.length * 28 + 20;
+                cv.fillRect(LX, y0 + h - sh, LW, sh, '#0a0d13f0'); K.ramp(cv, LX, y0 + h - sh, LW, 2, K.R.redLine, 0.7);
+                lines.forEach((l, i) => cv.text(l, LX + 30, y0 + h - sh + 32 + i * 28, 23, '#ffffff', { font: 'label' }));
             }
             L.dock(cv, th, LX, B - DOCK_H, LW, DOCK_H, TABS[which].map(([id, icon, text]) => [id, icon, t(text)]), part, go, which);
             if (part !== 'bar') scroll.max = 0;
             if (sub === 'pages') fullPages(cv, th);
             else if (sub === 'logo') logos(cv, th, B);
+            else if (sub === 'cuts' && !mLook()) cutouts(cv, th);
             else PARTS[which][part](cv, th, B);
         },
         /* A finger dragged: the readings scroll. */

@@ -33,6 +33,7 @@
  */
 const { ClusterRender } = require('./cluster_render_client.js');
 const PANEL = require('./cluster_panel.js');
+const { barsWidth, drawBars } = require('./m_gear.js');
 const { Canvas, withAlpha } = require('./kit/canvas');
 const { count } = require('./cpu_report.js');
 const { BlinkClock } = require('./blink_clock.js');
@@ -82,7 +83,8 @@ function drawSpeed(cv, speed) {
 /* The info bar with the fullscreen map: on the panel target (1920 x 720), its middle and its bottom where it sits on the
  * map target in the Map view (from photos of the car's cluster, 2026-12-01). */
 // at the fullscreen map's bottom, clear above BMW's bottom strip and its notices (the owner's photo, 2026-12-04)
-const PANEL_BAR = { mid: 962, bottom: 590 };
+// with an M car's look lower, just over BMW's white lines (the owner's photo of an F97, 2026-12-26)
+const PANEL_BAR = { mid: 962, get bottom() { return PANEL.isM() ? 606 : 590; }, over: 590 };
 const GREEN = '#25e05a', WHITE = '#f2f5f8', AMBER = '#ffb020', DIM = '#8d98a3', HOT = '#ff1f3d';
 
 /* The map's place on the HUD as waze-on-cluster puts it (map_feed.cpp quad): its width as a share of the HUD's
@@ -162,14 +164,14 @@ function dataRect(map, arrowSize) {
  * ending at the right one, a single one in the middle. What does not fit is left out from the end. An item:
  * { kind: 'slider', value, min, max, text, green, color } a track from min to max (a mark at 0 when it is inside) and
  * a knob at the value with text in it, green when green is set, the track lit in color from zero; or
- * { kind: 'value', label, text } a small label over its value. */
+ * { kind: 'value', label, text } a small label over its value; stage (0 to 3): an M gearbox's three bars after it. */
 function drawData(cv, x, y, w, items, k) {
     k = k || 1;
     // the largest text all of them fit at (one reading alone: big), else the smallest with what does not fit left out
     const SIZES = [[28, 14], [26, 14], [24, 13], [22, 12], [20, 12]];
     const GAP = 6 * k, MIN_TW = 40 * k;
     const fit = (size) => {
-        const width = (it) => (it.kind === 'slider' ? 0 : Math.max(cv.textWidth(it.text, size[0] * k, { font: 'bold' }), cv.textWidth(it.label, size[1] * k, { font: 'bold' })));
+        const width = (it) => (it.kind === 'slider' ? 0 : Math.max(cv.textWidth(it.text, size[0] * k, { font: 'bold' }) + stageW(it, size[0] * k), cv.textWidth(it.label, size[1] * k, { font: 'bold' })));
         const all = (items || []).map((it) => ({ it, w: width(it) }));
         const need = () => all.reduce((a, v) => a + (v.it.kind === 'slider' ? MIN_TW : v.w), 0) + GAP * Math.max(0, all.length - 1);
         return { all, need };
@@ -244,8 +246,19 @@ function cutTo(cv, s, size, w) {
     return s.replace(/\s+$/, '') + '…';
 }
 
+/* the room an M gearbox's bars take after a value of size px: BAR_GAP and the bars, as tall as its capitals */
+const CAP = 0.73, BAR_GAP = 0.24;
+const stageW = (it, size) => (it.stage === undefined ? 0 : size * BAR_GAP + barsWidth(size * CAP));
+
 function drawValue(cv, at, y, it, k, size, align) {
     cv.text(it.label, at, y + size[1] * k, size[1] * k, DIM, { font: 'bold', align });
+    if (it.stage !== undefined) {
+        const px = size[0] * k, tw = cv.textWidth(it.text, px, { font: 'bold' }), base = y + (ROW_H - 6) * k;
+        const x = align === 'center' ? at - (tw + stageW(it, px)) / 2 : at;
+        cv.text(it.text, x, base, px, WHITE, { font: 'bold' });
+        drawBars(cv, x + tw + px * BAR_GAP, base, px * CAP, it.stage);
+        return;
+    }
     cv.text(it.text, at, y + (ROW_H - 6) * k, size[0] * k, it.warn ? '#ff4d4d' : it.cold ? '#5ab8ff' : WHITE, { font: 'bold', align });
 }
 
@@ -325,7 +338,7 @@ class HudOverlay {
             this.target = { state, reason, disabled };
         });
         this.cr.on('ready', () => { Object.keys(this.layers).forEach((n) => { this.layers[n].key = null; this.layers[n].px = null; }); this._draw(); });
-        this.cr.on('error', (op, ref, reason) => this.log.warn('hud overlay: ' + op + ' refused: ' + reason));
+        this.cr.on('refused', (op, ref, reason) => this.log.warn('hud overlay: ' + op + ' refused: ' + reason));
         this.connected = false;
         this.goWant = { hud: false, cluster: false };
         this.panelItems = null;
@@ -353,8 +366,10 @@ class HudOverlay {
 
     /* onPanel: the fullscreen map's Waze is on the panel then, and the map target, with no content layer left, is released
      * (BMW's own map shows there, and no layer of ours on it). alone: no Waze map on the cluster; the bar takes the map
-     * slot from BMW's map (contend) and gives it back when it goes. */
-    panel(items, onPanel, alone) {
+     * slot from BMW's map (contend) and gives it back when it goes. popup: BMW's cluster shows a message at the bottom;
+     * the bar on the panel sits over it (PANEL_BAR.over). */
+    panel(items, onPanel, alone, popup) {
+        this.panelPopup = !!popup;
         this.panelItems = items && items.length ? items : null;
         this.panelOnPanel = !!onPanel;
         this.panelAlone = !onPanel && !!alone;
@@ -418,8 +433,8 @@ class HudOverlay {
         if (!this.connected) return;
         if (this.panelItems) {
             const pr = PANEL.panelRect(this.panelItems), on = this.panelOnPanel;
-            const rect = on ? { x: Math.round(PANEL_BAR.mid - pr.w / 2), y: PANEL_BAR.bottom - pr.h, w: pr.w, h: pr.h } : pr;
-            this._layer('panel', rect, (cv) => PANEL.drawPanel(cv, 0, 0, this.panelItems), JSON.stringify(this.panelItems),
+            const rect = on ? { x: Math.round(PANEL_BAR.mid - pr.w / 2), y: (this.panelPopup ? Math.min(PANEL_BAR.over, PANEL_BAR.bottom) : PANEL_BAR.bottom) - pr.h, w: pr.w, h: pr.h } : pr;
+            this._layer('panel', rect, (cv) => PANEL.drawPanel(cv, 0, 0, this.panelItems), (PANEL.isM() ? 'M' : '') + JSON.stringify(this.panelItems),
                 { target: on ? 'panel' : 'map', klass: 'overlay', z: 12, contend: this.panelAlone });
         } else this._drop('panel');
         const g = this.goWant, key = g.light ? g.light.colour + (g.light.go ? '-go' : '') : '';

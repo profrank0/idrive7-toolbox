@@ -267,7 +267,11 @@ class Display {
         if (!this.sheet) this.saved = this.app;          // the app's last frame, back when the sheet closes
         this.sheetHead = false;
         this.sheet = sheet; this.sheetDown = -1;
-        if (!this.sheetTimer) this.sheetTimer = setInterval(() => this._paintSheet(), 33);   // scrolling glides
+        if (!this.sheetTimer) this.sheetTimer = setInterval(() => {
+            // while something glides; else once a second, for what changed behind it
+            if (this.sheet && this.sheet.moving && !this.sheet.moving() && Date.now() - this.sheetAt < 1000) return;
+            this._paintSheet();
+        }, 33);
         this._paintSheet();
         return true;
     }
@@ -295,6 +299,7 @@ class Display {
         const L = this.last, sc = this.place.scale;
         if (!L) return;
         const r = this.sheetRec && this.sheetRec.textScale === sc ? this.sheetRec : (this.sheetRec = new Recorder(PAGE.w, PAGE.h, { textScale: sc }));
+        this.sheetAt = Date.now();
         r.reset();
         r.extra = this.place.extra || 0;
         let targets = [];
@@ -834,7 +839,9 @@ class Display {
         // the page button (or row) the controller is on, and one just pressed
         const k = pl.scale, onPage = (key) => !this.sheet && key && (this.pageTargets || []).find((q) => 'tgt:' + q.key === key);
         const age = Date.now() - this.pressedT, pt = onPage(this.focusKey), pp = age < PRESS_MS && onPage(this.pressed);
-        if (pp) {
+        if (pp && pp.look) {
+            c.alpha(1 - age / PRESS_MS).rampRect(pp.x * k + pl.ox, pp.y * k + pl.oy, pp.w * k, pp.h * k, 0, ['#ffffff50', '#ffffff24', '#ffffff00']).alpha(1);
+        } else if (pp) {
             // lit at once and fading; a ring in the selection colour spreading from it and fading (as the Store's)
             const px = pp.x * k + pl.ox, py = pp.y * k + pl.oy, pw = pp.w * k, ph = pp.h * k, pr = (pp.r != null ? pp.r : pp.h / 2) * k;
             const f = age / PRESS_MS, d = (2 + 14 * f) * k;
@@ -847,7 +854,13 @@ class Display {
         if (sb === true) c.strokeRoundRect(hx + 6, FULL.headH + 6, W - hx - 12, H - this.barH() - FULL.headH - 12, 14, 3, G.withAlpha(t.sel || t.accent, 0.8));
         else if (sb && sb.bar) c.roundRect((sb.bar.x - 2) * k + pl.ox, sb.bar.y * k + pl.oy, (sb.bar.w + 4) * k, sb.bar.h * k, (sb.bar.w / 2 + 2) * k, t.sel || t.accent);
         // the controller's mark: a white ring in a halo of the theme's colour (clear on a filled button too), the button lifted a little
-        if (pt) {
+        if (pt && pt.look === 'own') { /* the app marks it itself */ } else if (pt && pt.look === 'line') {
+            // an open row or a flat button: lit a little, lines of light above and below, a bright edge on the left
+            const fx = pt.x * k + pl.ox, fy = pt.y * k + pl.oy, fw = pt.w * k, fh = pt.h * k;
+            c.rampRect(fx, fy, fw, fh, 0, ['#ffffff24', '#ffffff12', '#ffffff00']);
+            c.rampRect(fx, fy, fw, 2, 0, ['#ffffff', '#ffffffb0', '#ffffff00']).rampRect(fx, fy + fh - 2, fw, 2, 0, ['#ffffff', '#ffffffb0', '#ffffff00']);
+            c.fillRect(fx - 1, fy, 5, fh, '#ffffff');
+        } else if (pt) {
             const S = t.sel || t.accent, fx = pt.x * k + pl.ox, fy = pt.y * k + pl.oy, fw = pt.w * k, fh = pt.h * k, fr = (pt.r != null ? pt.r : pt.h / 2) * k;
             c.roundRect(fx, fy, fw, fh, fr, G.withAlpha('#ffffff', 0.08));
             c.strokeRoundRect(fx - 8, fy - 8, fw + 16, fh + 16, fr + 8, 6, G.withAlpha(S, 0.55));

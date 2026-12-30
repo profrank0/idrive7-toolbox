@@ -24,9 +24,11 @@ const fs = require('fs');
 const path = require('path');
 const { OnlineApp, logging } = require('oap-sdk');
 const themes = require('./themes');
+const { ThemeShare } = require('./theme_share');
 const { Display } = require('./display');
 const { HmiText } = require('./hmi-text');
 const { listSheet } = require('./sheet');
+const { opener } = require('./entry');
 
 const sdkLog = logging.getSDKLogger();
 const SPEC = JSON.parse(fs.readFileSync(path.join(__dirname, 'spec.json'), 'utf8'));
@@ -116,9 +118,10 @@ class Settings {
         if (changed && fs.existsSync(this.file)) try { fs.writeFileSync(this.file, JSON.stringify(this.values, null, 1)); } catch (e) { /* read-only */ }
     }
     get(key) { return this.values[key]; }
+    _save() { try { fs.writeFileSync(this.file, JSON.stringify(this.values, null, 1)); } catch (e) { log.warn('settings save: ' + e); } }
     set(key, value) {
         this.values[key] = value;
-        try { fs.writeFileSync(this.file, JSON.stringify(this.values, null, 1)); } catch (e) { log.warn('settings save: ' + e); }
+        this._save();
         this.listeners.forEach((fn) => { try { fn(key, value); } catch (e) { log.error(e); } });
     }
     onChange(fn) { this.listeners.push(fn); }
@@ -545,6 +548,8 @@ async function runInner(impl) {
     await app.start();
     active();
     const settings = new Settings(SPEC.settings);
+    // one colour theme for every app (theme_share.js): the one picked last, in any of them
+    const shared = new ThemeShare(SPEC.id, settings, { ids: themes.ids(), log }).start();
     // impl.background(bg): what the app does with or without its screens (an app the platform starts by itself,
     // package.json "mguAppStartType": "autostart"); bg = { app, log, settings, signals, spec, dataDir }. What it
     // returns is ctx.background for impl.start.
@@ -698,6 +703,8 @@ async function runInner(impl) {
         });
     });
 
+    ui.onVisible((name, on) => { if (on) shared.look(); });
+
     // entry points (tiles): map them to the main screen once, up front, like
     // BMW's own apps do; a tap then only opens the mapped state
     const mainName = (SPEC.screens && SPEC.screens[0] && SPEC.screens[0].name) || 'MAIN';
@@ -711,32 +718,19 @@ async function runInner(impl) {
     await Promise.all(entryUuids.map((uuid) => ui.rhmi.mapEntryState(uuid, mainState)
         .then(() => { mapped[uuid] = true; log.info('mapped entry ' + uuid + ' -> ' + mainName); })
         .catch((e) => log.error('map entry state', e))));
-    let opening = null;
-    // tries: right after a tap started the app the HMI can still refuse the state (INVALID_UUID /
-    // INVALID_COMPONENTID) - then it is asked again, 0.8 s apart, instead of needing a second tap
-    const openEntry = (uuid, tries) => {
-        if (opening) return opening;   // MainApp can send the same tap twice
-        let again = false;
-        const map = mapped[uuid] ? Promise.resolve() : ui.rhmi.mapEntryState(uuid, mainState).then(() => { mapped[uuid] = true; });
-        opening = map
-            .then(() => (mainState && mainState.updateResources ? mainState.updateResources().catch(() => {}) : null))
+    const openEntry = opener({
+        log,
+        isShown: () => ui.isVisible(mainName),
+        map: (uuid) => (mapped[uuid] ? null : ui.rhmi.mapEntryState(uuid, mainState).then(() => { mapped[uuid] = true; })),
+        show: (uuid) => Promise.resolve(mainState && mainState.updateResources ? mainState.updateResources().catch(() => {}) : null)
             .then(() => ui.rhmi.openEntryState(uuid))
-            .then(() => ui._setVisible(mainName, true))
-            .catch((e) => {
-                if ((tries || 1) > 1 && /INVALID/.test(String(e && e.message ? e.message : e) + ' ' + JSON.stringify(e || {}))) again = true;
-                else log.error('open entry state', e);
-            })
-            .then(() => {
-                opening = null;
-                if (again) setTimeout(() => openEntry(uuid, tries - 1), 800);
-            });
-        return opening;
-    };
+            .then(() => ui._setVisible(mainName, true)),
+    });
     // a tap on the home-screen widget opens the app
-    widget.onTap(() => { if (entryUuids[0]) openEntry(entryUuids[0]); });
+    widget.onTap(() => { if (entryUuids[0]) openEntry(entryUuids[0], 3); });
     app.on('entryPointExecute', (uuid, reason, name) => {
         log.info('entry point ' + name + ' (' + reason + ')');
-        openEntry(uuid);
+        openEntry(uuid, 3);
     });
 
     // never let a UI call that the HMI does not answer block the app start:

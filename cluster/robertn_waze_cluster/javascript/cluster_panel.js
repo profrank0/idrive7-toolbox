@@ -17,17 +17,19 @@
  * the engine speed's dashes and value amber from it.amberFrom, red from it.redFrom, else blue then purple past half.
  * A value warming up (warming: oil or coolant cold while the engine runs) has a small arrow up after it; one too hot
  * (hot) is red, its cell lit red while it pulses (pulse: the first seconds, alternating). A value
+ * with a stage (0 to 3) is an M car's gear: its gearbox's three bars after it. A value
  * shown cold (oil or coolant under COLD_C) is blue, a warning one (warn) red. The tyres: four pressures in bar as the
  * car has them (front over rear), a low one red. A low tyre's warning: one line, "Low tyre pressure: RL: 2.4 BAR",
  * each low wheel's pressure in red.
  */
 const { Canvas, withAlpha } = require('./kit/canvas');
+const { barsWidth, drawBars } = require('./m_gear.js');
 
 const TARGET = { w: 1088, h: 480 };
 const H = 96, PAD = 12, POWER_W = 200, GAUGE_W = 200, VALUE_W = 92, TYRES_W = 124;
 const HOT_CELL = [255, 60, 60, 70], PILL = [10, 12, 18, 190], EDGE = [255, 255, 255, 30], DIVIDER = [255, 255, 255, 34];
 const WHITE = '#f2f5f8', YELLOW = '#ffd21f', LABEL = '#8d96a8';
-const RED = '#ff4d4d', BLUE = '#2f86ff', PURPLE = '#b35cff', GREEN = '#2fd27a', AMBER = '#ffb020', COLD = '#5ab8ff', TRACK = '#22262e';
+const RED = '#ff4d4d', BLUE = '#2f86ff', PURPLE = '#b35cff', M_ORANGE = '#ff8a1f', M_RED = '#e0202a', GREEN = '#2fd27a', AMBER = '#ffb020', COLD = '#5ab8ff', TRACK = '#22262e';
 const AMBER_KW = 60, MAX_OUT_DEFAULT = 100, MAX_IN_DEFAULT = 60;
 const COLD_C = 70;
 /* The values thin (Inter Light), their labels small letter-spaced capitals (Inter SemiBold): fonts/woc-panel*.json. */
@@ -35,6 +37,11 @@ const NUM_FONT = { font: 'woc-panel', literal: true }, UNIT_FONT = NUM_FONT, CAP
 const VALUE_SIZE = 36, UNIT_K = 0.5, LABEL_SIZE = 12;
 /* Where it sits: centred, its bottom this far over the map's bottom edge. */
 const BOTTOM_GAP = 26;          // clear of the cluster's dimmed edge under the map (the owner's photos, 2026-12-01, 2026-12-04)
+/* An M car's look (setting mLook): lower, just over BMW's white lines, its bars orange then red. */
+const M_BOTTOM_GAP = 14;
+let M = false;
+const setM = (on) => { M = !!on; }, isM = () => M;
+const low = () => (M ? M_ORANGE : BLUE), high = () => (M ? M_RED : PURPLE);
 
 const isNum = (v) => typeof v === 'number' && isFinite(v);
 
@@ -60,7 +67,7 @@ function panelSize(items) {
 
 function panelRect(items) {
     const s = panelSize(items);
-    return { x: Math.round((TARGET.w - s.w) / 2), y: TARGET.h - s.h - BOTTOM_GAP, w: s.w, h: s.h };
+    return { x: Math.round((TARGET.w - s.w) / 2), y: TARGET.h - s.h - (M ? M_BOTTOM_GAP : BOTTOM_GAP), w: s.w, h: s.h };
 }
 
 /* The power's bar, from zero a quarter along: SEGS dashes, those from zero to the power lit, out to the right (blue,
@@ -75,7 +82,7 @@ function drawSegs(cv, x, y, w, h, colour) {
 }
 /* A gauge's dashes: lit to frac (0 to 1), amber from amberFrom, red from redFrom, else blue then purple past half. */
 function gaugeColour(f, it) {
-    return isNum(it.redFrom) && f > it.redFrom ? RED : isNum(it.amberFrom) && f > it.amberFrom ? AMBER : f > 0.5 && !isNum(it.amberFrom) ? PURPLE : BLUE;
+    return isNum(it.redFrom) && f > it.redFrom ? RED : isNum(it.amberFrom) && f > it.amberFrom ? AMBER : f > 0.5 && !isNum(it.amberFrom) ? high() : low();
 }
 function drawGaugeBar(cv, x, y, w, h, it) {
     const lit = isNum(it.frac) && it.frac > 0 ? Math.max(1, Math.round(Math.min(1, it.frac) * SEGS)) : 0;
@@ -88,23 +95,26 @@ function drawBar(cv, x, y, w, h, kw, lim) {
     const back = isNum(kw) && kw < 0 ? Math.max(1, Math.round(Math.min(1, -kw / MAX_IN) * zeroSeg)) : 0;
     drawSegs(cv, x, y, w, h, (i) => {
         const k = i - zeroSeg;
-        return k >= 0 && k < out ? ((k + 1) / (SEGS - zeroSeg) > 0.5 ? PURPLE : BLUE) : k < 0 && -k <= back ? GREEN : TRACK;
+        return k >= 0 && k < out ? ((k + 1) / (SEGS - zeroSeg) > 0.5 ? high() : low()) : k < 0 && -k <= back ? GREEN : TRACK;
     });
     const zero = Math.round(x + zeroSeg * (segW + SEG_GAP) - SEG_GAP / 2);
     cv.fillRect(zero - 1, y - 4, 2, h + 8, WHITE);
 }
 
 /* A value and its unit (a trailing % or kW) smaller and dimmer, centred on cx, baseline y, shrunk to fit w. */
-function drawValue(cv, cx, y, w, num, unit, col, arrow) {
+function drawValue(cv, cx, y, w, num, unit, col, arrow, stage) {
     let size = VALUE_SIZE;
-    const aw = (sz) => (arrow ? Math.round(sz * 0.3) + 4 : 0);
+    const aw = (sz) => (stage !== undefined ? sz * BAR_GAP + barsWidth(sz * CAP) : arrow ? Math.round(sz * 0.3) + 4 : 0);
     const width = (sz) => cv.textWidth(num, sz, NUM_FONT) + (unit ? 2 + cv.textWidth(unit, sz * UNIT_K, UNIT_FONT) : 0) + aw(sz);
     while (size > 22 && width(size) > w) size -= 2;
     let x = cx - width(size) / 2;
     x += cv.text(num, x, y, size, col, NUM_FONT);
     if (unit) x += 2 + cv.text(unit, x + 2, y, size * UNIT_K, LABEL, UNIT_FONT);
+    if (stage !== undefined) drawBars(cv, x + size * BAR_GAP, y, size * CAP, stage);
     if (arrow) drawArrow(cv, x + 4, y, Math.round(size * 0.3), col);
 }
+/* an M gearbox's bars after the gear: as tall as its capitals, this far from it (of its size) */
+const CAP = 0.73, BAR_GAP = 0.2;
 /* a small arrow up, w wide, its foot on baseline y: warming up */
 function drawArrow(cv, x, y, w, col) {
     const top = y - w * 2.1;
@@ -118,7 +128,7 @@ function drawLabel(cv, cx, y, w, label) {
     while (size > 9 && cv.textWidth(label, size, CAPS_FONT) > w) size -= 1;
     cv.text(label, cx, y, size, LABEL, Object.assign({ align: 'center' }, CAPS_FONT));
 }
-const splitUnit = (text) => { const m = /^(.*?)%$/.exec(text); return m ? [m[1], '%'] : [text, '']; };
+const splitUnit = (text) => { const m = /^(.*?)(%| s)$/.exec(text); return m ? [m[1], m[2].trim()] : [text, '']; };
 
 /* cv as drawn into at (x, y), k times the size: the info bar drawn smaller on the app's own screen (the Display page's
  * preview). Every drawing call drawPanel makes. */
@@ -168,7 +178,7 @@ function drawPanel(cv, x, y, items) {
         } else {
             const [num, unit] = splitUnit(it.text);
             if (it.pulse) cv.roundRect(cx + 3, y + 6, VALUE_W - 6, s.h - 12, 14, HOT_CELL);
-            drawValue(cv, cx + VALUE_W / 2, valueY, VALUE_W - 10, num, unit, it.warn || it.hot ? RED : it.cold ? COLD : it.text === '--' ? LABEL : WHITE, !!it.warming);
+            drawValue(cv, cx + VALUE_W / 2, valueY, VALUE_W - (it.stage === undefined ? 10 : 22), num, unit, it.warn || it.hot ? RED : it.cold ? COLD : it.text === '--' ? LABEL : WHITE, !!it.warming, it.stage);
             drawLabel(cv, cx + VALUE_W / 2, labelY, VALUE_W - 8, it.label);
             cx += VALUE_W;
         }
@@ -176,4 +186,4 @@ function drawPanel(cv, x, y, items) {
     return s;
 }
 
-module.exports = { scaled, GAUGE_W, RED, WHITE, YELLOW, warnParts, partsWidth, drawParts, drawPanel, panelSize, panelRect, drawBar, TARGET, COLD_C, AMBER_KW, MAX_OUT: MAX_OUT_DEFAULT, MAX_IN: MAX_IN_DEFAULT, BLUE, GREEN, AMBER, PURPLE, withAlpha };
+module.exports = { setM, isM, scaled, GAUGE_W, RED, WHITE, YELLOW, warnParts, partsWidth, drawParts, drawPanel, panelSize, panelRect, drawBar, TARGET, COLD_C, AMBER_KW, MAX_OUT: MAX_OUT_DEFAULT, MAX_IN: MAX_IN_DEFAULT, BLUE, GREEN, AMBER, PURPLE, withAlpha };
